@@ -83,3 +83,5 @@ spec:
       name: search-agent
   harnessRef:
     name: kagent
+  egressPolicyRefs:
+    - name: search-agent

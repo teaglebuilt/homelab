@@ -9,6 +9,9 @@ metadata:
     ai.homelab/paid: "false"
     ai.homelab/route: local
 spec:
+  # Default (omitted) is from: Same — research Agents/Harnesses need an explicit allow.
+  allowedNamespaces:
+    from: All
   apiKeySecret: llmd-dummy-api-key
   apiKeySecretKey: api-key
   model: vllm-selfhosted

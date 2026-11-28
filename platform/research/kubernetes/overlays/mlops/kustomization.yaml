@@ -8,4 +8,5 @@ resources:
   - ../../apps/searxng/mcp
   - workerpool.yaml
   - harness.yaml
+  - egress-policies.yaml
   - research-agent.yaml

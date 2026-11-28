@@ -7,10 +7,16 @@
 preview: [GoldenEgressPolicy, PerTemplateSnapshotLocation]
 
 credentialProvider:
-  # Lets actors in atespace `ai` read ModelConfig Secrets in namespace `ai`.
+  # Maps Actor atespace → Kubernetes namespaces whose Secrets the egress
+  # credential provider may resolve (ModelConfig apiKeySecret, MCP headersFrom).
+  # Not a Gateway ReferenceGrant — this is substrate-specific.
+  # ModelConfig.allowedNamespaces only admits the CR reference at compile time;
+  # without a matching entry here, runtime secret inject returns 403.
   namespacePolicies:
     - atespace: ai
       allowedNamespaces: [ai]
+    - atespace: research
+      allowedNamespaces: [ai, research]
 
 ateApi:
   authorization:

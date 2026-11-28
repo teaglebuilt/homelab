@@ -18,6 +18,9 @@
 {{- end -}}
 {{- range $roleName, $role := .Values.roles -}}
   {{- if $role.enabled -}}
+    {{- if not ($.Files.Get (printf "prompts/%s.md" $roleName)) -}}
+      {{- fail (printf "roles.%s is enabled but prompts/%s.md is missing" $roleName $roleName) -}}
+    {{- end -}}
     {{- range $binding := $role.toolBindings -}}
       {{- if not $binding.serverName -}}
         {{- fail (printf "roles.%s.toolBindings[] requires serverName" $roleName) -}}
@@ -25,6 +28,16 @@
       {{- if not $binding.tools -}}
         {{- fail (printf "roles.%s MCP binding for %s must specify at least one named tool; avoid exposing the entire MCP catalog" $roleName $binding.serverName) -}}
       {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- range $name, $sb := .Values.sandboxes -}}
+  {{- if $sb.enabled -}}
+    {{- if not $sb.image -}}
+      {{- fail (printf "sandboxes.%s.image is required when enabled" $name) -}}
+    {{- end -}}
+    {{- if not (regexMatch "@sha256:[a-f0-9]{64}$" $sb.image) -}}
+      {{- fail (printf "sandboxes.%s.image must be digest-pinned (@sha256:...)" $name) -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}

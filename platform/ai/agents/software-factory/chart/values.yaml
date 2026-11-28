@@ -16,6 +16,24 @@ defaults:
 # GitHub MCP service, or an orchestration engine. It references existing ones.
 # Only remote MCP tools selected below can be invoked by each agent.
 roles:
+  code-runner:
+    enabled: true
+    description: Run Python in a disposable Sandbox and report output + exit code.
+    modelConfig: ""
+    harnessRef: ""
+    toolBindings:
+      - serverName: kagent-api
+        tools:
+          - list_sandbox_templates
+          - create_sandbox
+          - get_sandbox
+          - write_sandbox_file
+          - start_sandbox_process
+          - get_sandbox_process
+          - read_sandbox_outputs
+          - read_sandbox_file
+          - delete_sandbox
+    extraInstructions: ""
   architect:
     enabled: true
     description: Repository-scoped architecture and design; no code mutations.
@@ -68,6 +86,20 @@ router:
   modelConfig: ""
   harnessRef: ""
   name: router
+
+# SandboxTemplates created in the release namespace. Keys become metadata.name.
+# Requires kagent config.sandboxes.guestImage on the controller Helm release.
+# Tools image is NOT sandbox-guest — that is the controller guest service.
+sandboxes:
+  python:
+    enabled: true
+    image: docker.io/library/python:3.13-slim@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90
+    env:
+      - name: LANG
+        value: C.UTF-8
+    workerPoolRef: kagent-default
+    snapshotLocation: gs://ate-snapshots/kagent/
+    egressPolicyRefs: []
 
 # Optional pinned Git-backed Agent Plugins bundle shipped under plugin/ in this package.
 # First publish the bundle to your Git repo and set a full commit SHA.

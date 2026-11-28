@@ -92,6 +92,15 @@ helmCharts:
         # authenticate to the substrate API in ate-system (kubernetes/substrate/).
         substrateClientCertificate:
           enabled: true
+      # Required before any SandboxTemplate becomes Ready. guestImage is the
+      # kagent process/file service — SandboxTemplate.spec.workload.image is the
+      # separate tools image (e.g. python:3.13-slim@sha256:...).
+      sandboxes:
+        guestImage: ghcr.io/kagent-dev/kagent/sandbox-guest@sha256:354825706868fc4d39300fe7795f4fa04d1eb53c3c93fb5b65b5da76f8222db7
+        cpu: "1"
+        memory: 1Gi
+        defaultTtl: 3600s
+        maxTtl: 86400s
       substrateWorkerPool:
         create: true
         name: kagent-default

@@ -127,6 +127,57 @@
         }
       }
     },
+    "sandboxes": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "image"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "image": {
+            "type": "string",
+            "pattern": "^.+@sha256:[a-f0-9]{64}$"
+          },
+          "env": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "value"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "value": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "workerPoolRef": {
+            "type": "string"
+          },
+          "snapshotLocation": {
+            "type": "string"
+          },
+          "egressPolicyRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
     "plugin": {
       "type": "object",
       "properties": {

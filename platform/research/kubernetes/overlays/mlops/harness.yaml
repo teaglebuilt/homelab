@@ -15,7 +15,6 @@ spec:
       summarizer:
         modelConfigRef:
           name: llmd-vllm-config
-          namespace: ai
   env:
     - name: OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT
       value: SPAN_ONLY

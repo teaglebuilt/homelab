@@ -1,0 +1,14 @@
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: EgressPolicy
+metadata:
+  name: search-agent
+  namespace: research
+  labels:
+    app.kubernetes.io/name: search-agent
+    app.kubernetes.io/part-of: search-agent
+spec:
+  destinations:
+    - origin: http://vllm-selfhosted.ai.svc.cluster.local:8000
+    - origin: http://searxng-mcp.research.svc.cluster.local:8080
+    - origin: http://firecrawl-mcp.automation.svc.cluster.local:3000

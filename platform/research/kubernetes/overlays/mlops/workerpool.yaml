@@ -16,6 +16,11 @@ metadata:
   labels:
     app.kubernetes.io/name: research-default
     app.kubernetes.io/part-of: search-agent
+    # Substrate ActorTemplates select workers with these labels (same as
+    # ai/kagent-default from the kagent Helm chart). Without them AssignWorker
+    # reports "no worker has room for the actor" even when capacity is free.
+    kagent.dev/worker-pool-name: research-default
+    kagent.dev/worker-pool-namespace: research
 spec:
   replicas: 1
   workerImage: ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.0.0
@@ -29,6 +34,8 @@ spec:
       requests:
         cpu: 250m
         memory: 512Mi
+      # runtimeDefaults claim 2 CPU / 6Gi per Actor; worker must be larger
+      # than that (ai/kagent-default uses 6 CPU / 8Gi for the same reason).
       limits:
-        cpu: "4"
-        memory: 6Gi
+        cpu: "6"
+        memory: 8Gi

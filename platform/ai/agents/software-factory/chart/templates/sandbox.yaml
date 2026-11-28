@@ -1,0 +1,34 @@
+{{- $root := . -}}
+{{- range $name, $sb := .Values.sandboxes }}
+{{- if $sb.enabled }}
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: SandboxTemplate
+metadata:
+  name: {{ $name | quote }}
+  namespace: {{ $root.Release.Namespace }}
+  labels:
+{{ include "software-factory.labels" (dict "Release" $root.Release "role" (printf "sandbox-%s" $name)) | indent 4 }}
+spec:
+  workload:
+    image: {{ required (printf "sandboxes.%s.image is required (digest-pinned tools image)" $name) $sb.image | quote }}
+  {{- with $sb.env }}
+  env:
+    {{- range . }}
+    - name: {{ .name | quote }}
+      value: {{ .value | quote }}
+    {{- end }}
+  {{- end }}
+  substrate:
+    workerPoolRef:
+      name: {{ default "kagent-default" $sb.workerPoolRef | quote }}
+    snapshotPolicy:
+      location: {{ default "gs://ate-snapshots/kagent/" $sb.snapshotLocation | quote }}
+  {{- with $sb.egressPolicyRefs }}
+  egressPolicyRefs:
+    {{- range . }}
+    - name: {{ . | quote }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+{{- end }}

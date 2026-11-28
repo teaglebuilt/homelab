@@ -7,8 +7,15 @@ Agents:
 {{- end }}
 {{- end }}
 
+SandboxTemplates:
+{{- range $name, $sb := .Values.sandboxes }}
+{{- if $sb.enabled }}
+  - {{ $name }} ({{ $sb.image }})
+{{- end }}
+{{- end }}
+
 Check:
-  kubectl get agenttemplate,agent -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }}
+  kubectl get agenttemplate,agent,sandboxtemplate -n {{ .Release.Namespace }} -l app.kubernetes.io/instance={{ .Release.Name }}
 
 kagent A2A endpoints (via YOUR kagent controller base URL):
   /agents/{{ .Release.Namespace }}/<agent-name>
@@ -16,3 +23,4 @@ kagent A2A endpoints (via YOUR kagent controller base URL):
 WARNING: This chart creates agent definitions; the developer cannot edit code
 until you bind a repo-scoped Git/checkout MCP server and approve writes.
 Pipeline orchestration, CI execution and approval gates are external.
+code-runner needs kagent config.sandboxes.guestImage on the controller release.
