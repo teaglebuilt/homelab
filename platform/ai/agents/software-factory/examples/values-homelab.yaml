@@ -18,31 +18,42 @@ roles:
       - serverName: kb-mcp-read
         tools: [kb_search, kb_get_document]
       - serverName: kagent-tool-server
-        tools: [
-          k8s_get_resources,
-          k8s_get_resource_yaml,
-          k8s_describe_resource,
-          search_code
-        ]
+        tools:
+          - k8s_get_resources
+          - k8s_get_resource_yaml
+          - k8s_describe_resource
+      - serverName: github-mcp
+        tools:
+          - search_code
+          - get_file_contents
+          - list_branches
   developer:
-    toolBindings: [
-      create_branch,
-      create_pull_request,
-      create_or_update_file,
-      delete_file,
-      get_commit,
-      get_file_contents,
-      list_branches,
-      list_pull_requests,
-      pull_request_read,
-      update_pull_request,
-      update_pull_request_branch
-    ]
+    toolBindings:
+      - serverName: github-mcp
+        tools:
+          - get_commit
+          - get_file_contents
+          - list_branches
+          - list_pull_requests
+          - pull_request_read
+      - serverName: github-mcp
+        tools:
+          - create_branch
+          - create_or_update_file
+          - create_pull_request
+          - delete_file
+          - update_pull_request
+          - update_pull_request_branch
+        requireApproval: true
   reviewer:
-    toolBindings: [
-      pull_request_read,
-      pull_request_review_write
-    ]
+    toolBindings:
+      - serverName: github-mcp
+        tools:
+          - pull_request_read
+          - get_file_contents
+      - serverName: github-mcp
+        tools: [pull_request_review_write]
+        requireApproval: true
   tester:
     toolBindings: []
   release:

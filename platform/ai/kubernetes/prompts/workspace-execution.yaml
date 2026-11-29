@@ -17,9 +17,9 @@ data:
 
     Work in /data/workspace.
 
-    The sandbox is capped at 1 GiB of memory and its filesystem is snapshotted
-    at every turn boundary, so whatever you leave in the workspace is paid for
-    on every turn. Keep it small and scope every command.
+    The sandbox filesystem is snapshotted at every turn boundary against a
+    1 GiB store, so whatever you leave in the workspace is paid for on every
+    turn. Keep it small and scope every command.
 
     Clone shallow and blobless, never a full clone:
       git clone --filter=blob:none --depth 50 <https-url> /data/workspace/<repo>
@@ -29,8 +29,9 @@ data:
 
     Install and check only what you touched, for example:
       pnpm install --filter <package>...
-    Never run a full-monorepo install, typecheck or build. They exceed the
-    memory cap and get killed.
+    Never run a full-monorepo install, typecheck or build. The bash tool has a
+    hard 30 second timeout, so they are killed mid-run and report nothing
+    useful. A command that hit the timeout has not passed.
 
     Report the exact command you ran and its exit code. Never claim a check
     passed unless it ran and succeeded. CI is the authority for the full build

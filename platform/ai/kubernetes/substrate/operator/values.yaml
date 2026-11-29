@@ -11,6 +11,11 @@ credentialProvider:
   namespacePolicies:
     - atespace: ai
       allowedNamespaces: [ai]
+    - allowedNamespaces:
+        - ai
+        - automation
+        - research
+        - observability
 
 ateApi:
   authorization:

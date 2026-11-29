@@ -22,7 +22,7 @@ spec:
       source:
         repoURL: https://github.com/teaglebuilt/homelab.git
         targetRevision: main
-        path: kubernetes/charts/software-factory
+        path: platform/ai/agents/software-factory/chart
         helm:
           releaseName: 'factory-{{.name}}'
           valuesObject:
