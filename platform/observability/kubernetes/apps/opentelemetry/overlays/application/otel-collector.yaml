@@ -6,7 +6,7 @@ metadata:
   namespace: observability
 spec:
   mode: deployment
-  image: otel/opentelemetry-collector-contrib:latest
+  image: otel/opentelemetry-collector-contrib:0.165.0
   resources:
     requests:
       cpu: 100m
@@ -105,12 +105,16 @@ spec:
         endpoint: http://prometheus-community-kube-prometheus.observability.svc.cluster.local:9090/api/v1/write
         tls:
           insecure: true
-        resource_to_telemetry_conversion:
-          enabled: true
+        # resource_to_telemetry_conversion was deprecated in v0.160.0 and is rejected by
+        # default; included ["*"] is the equivalent.
+        resource_constant_labels:
+          included: ["*"]
       prometheus:
         endpoint: 0.0.0.0:8889
-        resource_to_telemetry_conversion:
-          enabled: true
+        # resource_to_telemetry_conversion was deprecated in v0.160.0 and is rejected by
+        # default; included ["*"] is the equivalent.
+        resource_constant_labels:
+          included: ["*"]
       debug:
         verbosity: detailed
     service:

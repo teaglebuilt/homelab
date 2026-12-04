@@ -139,6 +139,19 @@ helmCharts:
           autoMigrate: true
           bundled:
             enabled: false
+      # urlFile above reads the `url` key of the agentevals-postgres Secret,
+      # written by database/setup-job.yaml.
+      extraVolumes:
+        - name: agentevals-db
+          secret:
+            secretName: agentevals-postgres
+            items:
+              - key: url
+                path: url
+      extraVolumeMounts:
+        - name: agentevals-db
+          mountPath: /etc/agentevals/db
+          readOnly: true
       env:
         - name: AGENTEVALS_EVALUATION_EVENTS
           value: "true"

@@ -62,7 +62,7 @@ Also confirm that `batch` exists in the full config. Don't accidentally drop the
 
 **Content capture:** AgentEvals can score tool names from `execute_tool` spans, but text and tool-argument grading requires message/tool content, possibly in **GenAI log events** as well as traces. The PR forwards normal logs to its gateway, not to agentevals. After deciding on permitted data collection and redaction, add a selective `logs/agentevals` pipeline. Exclude `service.name=agentevals` evaluation results from the feedback branch to prevent loops. Keep raw prompts, secret values, and private code out of broadly accessible observability systems.
 
-**Network exposure:** upstream live-session APIs do not provide built-in authentication. The PR route exposes `evals.homelab.internal` and `evals.teaglebuilt.tech`. Protect the public hostname with Gateway authentication or remove the public hostname; keep OTLP receiver ports private. Use `replicaCount: 1`, since live sessions are in memory, even when optional Postgres-backed run history is enabled.
+**Network exposure:** upstream live-session APIs do not provide built-in authentication. The route exposes `evals.homelab.internal` and `evals.teaglebuilt.tech`, both internal-only: it attaches to `homelab-internal-gateway`, only the UniFi ExternalDNS publishes them, and the Cloudflare tunnel does not route them. Keep the route off the external gateway and tunnel, add Gateway authentication if the LAN stops being trusted, and keep OTLP receiver ports private. Use `replicaCount: 1`, since live sessions are in memory, even when optional Postgres-backed run history is enabled.
 
 Validate in `mlops`:
 
