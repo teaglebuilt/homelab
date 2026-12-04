@@ -1,0 +1,261 @@
+{
+  "name": "agent-learning-capture",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "all",
+    "saveManualExecutions": false
+  },
+  "meta": {
+    "description": "Workflow A of the improvement loop (homelab/.ai/stories/improvement-loop.md \u00a76). Receives HMAC-signed agent.execution.completed events from platform-agents `task evals:run` and hands the raw bytes to agent_learning.ingest_signed, which verifies signature and freshness in Postgres and inserts idempotently. The webhook secret never lives in n8n. Response codes: 200 inserted/duplicate, 400 malformed, 401 signature/timestamp, 422 rejected event, 503 retryable (the emitter retries; the event also stays in RUN_DIR/event.json)."
+  },
+  "nodes": [
+    {
+      "id": "6f0c1d1e-0b1a-4f43-9a51-1c0f5c8e0a01",
+      "name": "Event webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "webhookId": "agent-learning-capture",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agent-learning-capture",
+        "responseMode": "responseNode",
+        "options": {
+          "rawBody": true
+        }
+      }
+    },
+    {
+      "id": "6f0c1d1e-0b1a-4f43-9a51-1c0f5c8e0a02",
+      "name": "Extract signed request",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        240,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// The signature covers the exact request bytes, so read the raw body rather\n// than re-serialising the parsed JSON (which would change e.g. 0.0 to 0).\nconst item = $input.first();\nconst headers = item.json.headers || {};\nlet raw = '';\nif (item.binary && item.binary.data) {\n  const buf = await this.helpers.getBinaryDataBuffer(0, 'data');\n  raw = buf.toString('utf8');\n}\nreturn [{\n  json: {\n    raw,\n    timestamp: String(headers['x-learning-timestamp'] || ''),\n    signature: String(headers['x-learning-signature'] || ''),\n    eventId: String(headers['x-learning-event-id'] || ''),\n  },\n}];\n"
+      }
+    },
+    {
+      "id": "6f0c1d1e-0b1a-4f43-9a51-1c0f5c8e0a03",
+      "name": "Well-formed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        480,
+        300
+      ],
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.raw }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c2",
+              "leftValue": "={{ $json.timestamp }}",
+              "rightValue": "^[0-9]{1,12}$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            },
+            {
+              "id": "c3",
+              "leftValue": "={{ $json.signature }}",
+              "rightValue": "^sha256=[0-9a-f]{64}$",
+              "operator": {
+                "type": "string",
+                "operation": "regex"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "6f0c1d1e-0b1a-4f43-9a51-1c0f5c8e0a04",
+      "name": "Verify and ingest",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.5,
+      "position": [
+        720,
+        200
+      ],
+      "onError": "continueErrorOutput",
+      "retryOnFail": false,
+      "credentials": {
+        "postgres": {
+          "id": "agentLearningIngest",
+          "name": "agent_learning_ingest"
+        }
+      },
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT agent_learning.ingest_signed($1, $2, $3) AS result",
+        "options": {
+          "queryReplacement": "={{ [$json.raw, $json.timestamp, $json.signature] }}"
+        }
+      }
+    },
+    {
+      "id": "6f0c1d1e-0b1a-4f43-9a51-1c0f5c8e0a05",
+      "name": "Respond accepted",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        960,
+        100
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ result: $json.result, event_id: $('Extract signed request').first().json.eventId }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      }
+    },
+    {
+      "id": "6f0c1d1e-0b1a-4f43-9a51-1c0f5c8e0a06",
+      "name": "Classify failure",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        960,
+        300
+      ],
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Map ingest_signed errors to HTTP codes. Only 503 is retryable; auth and\n// contract failures must not be retried into the database.\nconst err = $input.first().json;\n// The Postgres node puts the database message at $json.message.\nconst msg = [err.message, err.error?.message, err.error?.description]\n  .filter((m) => typeof m === 'string')\n  .join(' ');\nlet code = 503;\nlet reason = 'unavailable';\nif (/bad signature|stale timestamp|invalid timestamp/.test(msg)) {\n  code = 401; reason = 'unauthorized';\n} else if (/unsupported event|violates check constraint|invalid input syntax|null value in column|violates foreign key|duplicate key value/.test(msg)) {\n  code = 422; reason = 'rejected';\n}\nreturn [{ json: { code, reason, event_id: $('Extract signed request').first().json.eventId } }];\n"
+      }
+    },
+    {
+      "id": "6f0c1d1e-0b1a-4f43-9a51-1c0f5c8e0a07",
+      "name": "Respond failure",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        300
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: $json.reason, event_id: $json.event_id }) }}",
+        "options": {
+          "responseCode": "={{ $json.code }}"
+        }
+      }
+    },
+    {
+      "id": "6f0c1d1e-0b1a-4f43-9a51-1c0f5c8e0a08",
+      "name": "Respond malformed",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        420
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ error: 'malformed', event_id: $json.eventId }) }}",
+        "options": {
+          "responseCode": 400
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Event webhook": {
+      "main": [
+        [
+          {
+            "node": "Extract signed request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract signed request": {
+      "main": [
+        [
+          {
+            "node": "Well-formed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Well-formed?": {
+      "main": [
+        [
+          {
+            "node": "Verify and ingest",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Respond malformed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Verify and ingest": {
+      "main": [
+        [
+          {
+            "node": "Respond accepted",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Classify failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Classify failure": {
+      "main": [
+        [
+          {
+            "node": "Respond failure",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

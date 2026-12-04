@@ -1,0 +1,16 @@
+---
+# Schema and functions come from platform-agents learning/migrations
+# (task learning:migrate); this only creates the database and extension.
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: agent-learning
+  namespace: data
+spec:
+  name: agent_learning
+  owner: agent_learning
+  cluster:
+    name: postgres
+  extensions:
+    - name: pgcrypto
+      ensure: present

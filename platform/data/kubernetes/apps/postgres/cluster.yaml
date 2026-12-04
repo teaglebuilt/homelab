@@ -36,6 +36,19 @@ spec:
         login: true
         passwordSecret:
           name: pg-freshrss-secret
+      # Improvement-loop records (platform-agents learning/). Owner applies
+      # migrations; the ingest login may only call agent_learning.ingest_signed.
+      - name: agent_learning
+        ensure: present
+        login: true
+        passwordSecret:
+          name: pg-agent-learning-secret
+      - name: agent_learning_ingest
+        ensure: present
+        login: true
+        connectionLimit: 5
+        passwordSecret:
+          name: pg-agent-learning-ingest-secret
   resources:
     requests:
       cpu: 100m
