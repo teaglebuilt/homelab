@@ -7,6 +7,8 @@ resources:
   - ../../integrations
   - ../../apps/kb-api
   - ../../apps/doc2vec
+  # Secrets only (video2vec-proxy); video2vec itself is in the same release.
+  - ../../apps/video2vec
 helmCharts:
   - name: knowledge-tree
     repo: oci://ghcr.io/teaglebuilt/charts
