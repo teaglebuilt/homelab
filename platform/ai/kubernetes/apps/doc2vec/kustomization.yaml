@@ -1,0 +1,11 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ai
+# Secrets only — doc2vec (controller, browserless, docs-mcp) comes from the
+# knowledge-agent Helm chart (release knowledge-agent-doc2vec on application).
+#   doc2vec-database  DATABASE_URL for the controller; password shared with
+#                     data/pg-doc2vec-secret (CNPG role doc2vec).
+#   doc2vec-browser   TOKEN shared by browserless and the controller.
+generators:
+  - secrets-generator.yaml

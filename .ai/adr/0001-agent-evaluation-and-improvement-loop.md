@@ -649,7 +649,7 @@ Reasonable people could disagree on operability. If you count Dagster as a 4 bec
 ### Internal Resources
 
 - `homelab/.ai/stories/agent-evaluations.md`, `homelab/.ai/stories/improvement-loop.md`, `homelab/.ai/stories/task-framework.md`
-- `homelab/platform/ai/.taskfiles/evals/Taskfile.yml` and its scripts (`invoke.sh`, `export-trace.sh`, `assert-score.sh`)
+- `platform-agents/.taskfiles/evals/` and `.taskfiles/learning/` (the harness; the original homelab copy was removed 2026-12-04)
 - `homelab/platform/ai/kubernetes/overlays/mlops/kustomization.yaml` (agentevals 0.12.0, kagent 1.0.1, Substrate worker pool)
 - `homelab/platform/ai/kubernetes/routes/agentevals-http-route.yaml`
 - `platform/ai/agents/agents/sre-agent/evals/`, `platform/ai/agents/packages/valuator/`, `platform/ai/agents/.github/workflows/`

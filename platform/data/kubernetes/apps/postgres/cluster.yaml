@@ -49,6 +49,14 @@ spec:
         connectionLimit: 5
         passwordSecret:
           name: pg-agent-learning-ingest-secret
+      # doc2vec controller (knowledge-agent chart). Same password as the
+      # DATABASE_URL in ai/doc2vec-database; rotate both together.
+      - name: doc2vec
+        ensure: present
+        login: true
+        connectionLimit: 10
+        passwordSecret:
+          name: pg-doc2vec-secret
   resources:
     requests:
       cpu: 100m

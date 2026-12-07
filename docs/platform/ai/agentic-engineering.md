@@ -10,20 +10,15 @@
 
 ## Agent Evaluations
 
-First, generate output and traces from the agent
-```sh
-task platform:ai:evaluate \
-  AGENT=solutions-architect \
-  SUITE=solutions-architect \
-  CASE=qdrant-architecture
-```
-
-load the traces to evaluate and score
+Agent definitions and the eval harness live in `teaglebuilt/platform-agents`
+(`platform/ai/agents`). Run them from there:
 
 ```sh
-task platform:ai:evals:score \
-  SUITE=solutions-architect \
-  TRACE=trace.otlp.json
+task evals:run AGENT=solutions-architect CASE=qdrant-architecture
 ```
+
+Each run writes `.eval-runs/<id>/` (response, trace, score) and records the result in the
+`agent_learning` database through n8n workflow `agent-learning-capture`. Decision record:
+`.ai/adr/0001-agent-evaluation-and-improvement-loop.md`.
 
 ## Agent Improvement
