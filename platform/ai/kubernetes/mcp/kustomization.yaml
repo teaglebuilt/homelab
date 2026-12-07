@@ -8,7 +8,6 @@ resources:
   - context7.yaml
   - firecrawl.yaml
   - kagent-controller.yaml
-  - youtube-transcript.yaml
   - grafana-mcp.yaml
   - n8n.yaml
   - n8n-mcp-proxy.yaml

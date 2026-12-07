@@ -1,5 +1,5 @@
 ---
-# Global-service stub so mlops (kagent kb-mcp-write, youtube-transcript)
+# Global-service stub so mlops (kagent kb-mcp-write)
 # resolves kb-api, which runs on application (knowledge-tree-api release).
 apiVersion: v1
 kind: Service
