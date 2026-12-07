@@ -5,14 +5,9 @@ namespace: ai
 resources:
   - ../../base
   - ../../integrations
-  # Secrets only (kb-ingest-token, qdrant-apikey); kb-api itself is the
-  # knowledge-tree-api Helm release below.
   - ../../apps/kb-api
-  # Secrets only (doc2vec-database, doc2vec-browser); doc2vec itself is the
-  # knowledge-agent-doc2vec Helm release below.
   - ../../apps/doc2vec
 helmCharts:
-  # kb-api: /v1 REST + kb-mcp-write at /mcp (knowledge-tree chart 4.x).
   - name: knowledge-tree
     repo: oci://ghcr.io/teaglebuilt/charts
     releaseName: knowledge-tree-api
@@ -24,7 +19,6 @@ helmCharts:
       api:
         enabled: true
         auth:
-          # Reuse the existing SOPS Secret; the chart maps it to KB_API_WRITE_TOKEN.
           writeTokenSecret: kb-ingest-token
           writeTokenSecretKey: KB_INGEST_TOKEN
       mcp:
@@ -33,8 +27,6 @@ helmCharts:
       qdrant:
         existingSecretEnabled: true
         existingSecret: qdrant-apikey
-  # doc2vec (controller, browserless, docs-mcp) and video2vec next to Qdrant
-  # and kb-api. The kagent agents from the same chart run on mlops.
   - name: knowledge-agent
     repo: oci://ghcr.io/teaglebuilt/charts
     releaseName: knowledge-agent-doc2vec

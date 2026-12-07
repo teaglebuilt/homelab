@@ -138,8 +138,6 @@ helmCharts:
           autoMigrate: true
           bundled:
             enabled: false
-      # urlFile above reads the `url` key of the agentevals-postgres Secret,
-      # written by database/setup-job.yaml.
       extraVolumes:
         - name: agentevals-db
           secret:
