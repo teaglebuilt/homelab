@@ -1,0 +1,13 @@
+---
+# doc2vec controller run history (knowledge-agent chart, release
+# knowledge-agent-doc2vec on application). Connection URL: ai/doc2vec-database.
+apiVersion: postgresql.cnpg.io/v1
+kind: Database
+metadata:
+  name: doc2vec
+  namespace: data
+spec:
+  name: doc2vec
+  owner: doc2vec
+  cluster:
+    name: postgres

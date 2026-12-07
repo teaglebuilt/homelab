@@ -6,6 +6,8 @@ resources:
   - cluster.yaml
   - databases/n8n.yaml
   - databases/freshrss.yaml
+  - databases/agent-learning.yaml
+  - databases/doc2vec.yaml
 generators:
   - secrets-generator.yaml
 generatorOptions:
