@@ -15,6 +15,7 @@ resources:
   # Bearer shared with application (kb-mcp-write -> kb-api over mesh).
   - ../../apps/kb-api
   - ../../apps/kb-api/mesh
+  - ../../apps/doc2vec
 helmCharts:
   - name: agentgateway
     repo: oci://ghcr.io/kgateway-dev/charts
