@@ -1,0 +1,25 @@
+---
+# ClusterMesh front door for the CNPG primary on application. Same name and
+# annotations as the postgres-mesh Service CNPG manages there (apps/postgres
+# cluster.yaml, managed.services.additional); no local pods match.
+# DNS: postgres-mesh.data.svc.cluster.local
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres-mesh
+  namespace: data
+  labels:
+    app.kubernetes.io/part-of: homelab
+  annotations:
+    service.cilium.io/global: "true"
+    service.cilium.io/shared: "true"
+spec:
+  type: ClusterIP
+  selector:
+    cnpg.io/cluster: postgres
+    cnpg.io/instanceRole: primary
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
+      protocol: TCP

@@ -25,6 +25,21 @@ spec:
   superuserSecret:
     name: pg-superuser-secret
   managed:
+    # ClusterMesh: CNPG owns postgres-rw, so the global Service is an extra
+    # one. mlops has the same-named front door (apps/postgres/mesh), so the
+    # doc2vec controller there connects to postgres-mesh.data.svc.cluster.local.
+    services:
+      additional:
+        - selectorType: rw
+          serviceTemplate:
+            metadata:
+              name: postgres-mesh
+              annotations:
+                service.cilium.io/global: "true"
+                service.cilium.io/shared: "true"
+                external-dns.alpha.kubernetes.io/exclude: "true"
+            spec:
+              type: ClusterIP
     roles:
       - name: n8n
         ensure: present

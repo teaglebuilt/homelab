@@ -6,3 +6,4 @@ resources:
   - ../../base
   # ClusterMesh front door — backends live on application (see apps/qdrant).
   - ../../apps/qdrant/mesh
+  - ../../apps/postgres/mesh
