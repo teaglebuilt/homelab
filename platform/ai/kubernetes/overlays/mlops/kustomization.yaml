@@ -175,9 +175,18 @@ helmCharts:
         write:
           tokenSecret: kb-ingest-token
           tokenSecretKey: KB_INGEST_TOKEN
+      knowledgeAgent:
+        egressOrigins:
+          - http://kb-mcp-read.ai.svc.cluster.local:3000
+          - http://kb-api.ai.svc.cluster.local:3000
+          - http://docs-mcp.ai.svc.cluster.local:3001
+          - http://firecrawl-mcp.automation.svc.cluster.local:3000
+          - https://mcp.context7.com
+          - http://video2vec.ai.svc.cluster.local:3000
+          - http://vllm-selfhosted.ai.svc.cluster.local:8000
+          - https://github.com
       video2vec:
         enabled: true
-        # kb-api's write bearer; the mlops copy comes from apps/kb-api.
         kbApi:
           tokenSecret: kb-ingest-token
           tokenSecretKey: KB_INGEST_TOKEN
