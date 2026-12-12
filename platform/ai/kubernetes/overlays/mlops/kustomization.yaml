@@ -146,13 +146,35 @@ helmCharts:
             items:
               - key: url
                 path: url
+        # Code evaluators for server-side scoring, published from
+        # teaglebuilt/platform-agents by `task evals:publish-evaluators`.
+        # Optional so the pod starts before the first publish.
+        - name: evalkit-evaluators
+          configMap:
+            name: agentevals-evalkit-evaluators
+            optional: true
+        - name: evaluator-sdk
+          configMap:
+            name: agentevals-evaluator-sdk
+            optional: true
       extraVolumeMounts:
         - name: agentevals-db
           mountPath: /etc/agentevals/db
           readOnly: true
+        # `evalkit` is a namespace package: no __init__.py above evaluators/.
+        - name: evalkit-evaluators
+          mountPath: /opt/evalkit/evalkit/evaluators
+          readOnly: true
+        - name: evaluator-sdk
+          mountPath: /opt/evalkit/agentevals_evaluator_sdk
+          readOnly: true
       env:
         - name: AGENTEVALS_EVALUATION_EVENTS
           value: "true"
+        # Code evaluators run as subprocesses of the server's Python and
+        # inherit this, so `import evalkit.evaluators.*` resolves.
+        - name: PYTHONPATH
+          value: /opt/evalkit
         - name: OTEL_EXPORTER_OTLP_ENDPOINT
           value: http://otel-agent-collector.observability.svc.cluster.local:4318
         - name: OTEL_SERVICE_NAME

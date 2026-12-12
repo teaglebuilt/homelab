@@ -10,8 +10,7 @@ credentialProvider:
   # Lets actors in atespace `ai` read ModelConfig Secrets in namespace `ai`.
   namespacePolicies:
     - atespace: ai
-      allowedNamespaces: [ai]
-    - allowedNamespaces:
+      allowedNamespaces:
         - ai
         - automation
         - research
