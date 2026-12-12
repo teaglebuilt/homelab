@@ -12,10 +12,10 @@ resources:
   - ../../substrate
   - ../../database
   - ../../mcp
-  - ../../apps/youtube-transcript
-  # Bearer shared with application (youtube-transcript, kb-mcp-write -> kb-api over mesh).
+  # Bearer shared with application (kb-mcp-write -> kb-api over mesh).
   - ../../apps/kb-api
   - ../../apps/kb-api/mesh
+  - ../../apps/doc2vec
 helmCharts:
   - name: agentgateway
     repo: oci://ghcr.io/kgateway-dev/charts
@@ -139,8 +139,6 @@ helmCharts:
           autoMigrate: true
           bundled:
             enabled: false
-      # urlFile above reads the `url` key of the agentevals-postgres Secret,
-      # written by database/setup-job.yaml.
       extraVolumes:
         - name: agentevals-db
           secret:
@@ -170,7 +168,7 @@ helmCharts:
   - name: knowledge-agent
     repo: oci://ghcr.io/teaglebuilt/charts
     releaseName: knowledge-agent
-    version: 0.1.0
+    version: 0.2.0
     namespace: ai
     valuesInline:
       mcp:

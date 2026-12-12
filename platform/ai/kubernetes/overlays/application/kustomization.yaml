@@ -5,19 +5,15 @@ namespace: ai
 resources:
   - ../../base
   - ../../integrations
-  - ../../apps/youtube-transcript/mesh
-  # Secrets only (kb-ingest-token, qdrant-apikey); kb-api itself is the
-  # knowledge-tree-api Helm release below.
   - ../../apps/kb-api
-  # Secrets only (doc2vec-database, doc2vec-browser); doc2vec itself is the
-  # knowledge-agent-doc2vec Helm release below.
   - ../../apps/doc2vec
+  # Secrets only (video2vec-proxy); video2vec itself is in the same release.
+  - ../../apps/video2vec
 helmCharts:
-  # kb-api: /v1 REST + kb-mcp-write at /mcp (knowledge-tree chart 4.x).
   - name: knowledge-tree
     repo: oci://ghcr.io/teaglebuilt/charts
     releaseName: knowledge-tree-api
-    version: 4.0.0
+    version: 4.2.0
     namespace: ai
     valuesInline:
       image:
@@ -25,7 +21,6 @@ helmCharts:
       api:
         enabled: true
         auth:
-          # Reuse the existing SOPS Secret; the chart maps it to KB_API_WRITE_TOKEN.
           writeTokenSecret: kb-ingest-token
           writeTokenSecretKey: KB_INGEST_TOKEN
       mcp:
@@ -34,12 +29,10 @@ helmCharts:
       qdrant:
         existingSecretEnabled: true
         existingSecret: qdrant-apikey
-  # doc2vec (controller, browserless, docs-mcp) next to Qdrant. The kagent
-  # agents from the same chart run on mlops.
   - name: knowledge-agent
     repo: oci://ghcr.io/teaglebuilt/charts
     releaseName: knowledge-agent-doc2vec
-    version: 0.1.0
+    version: 0.2.0
     namespace: ai
     valuesInline:
       agents:
@@ -48,3 +41,8 @@ helmCharts:
         enabled: true
         qdrant:
           apiKeySecret: qdrant-apikey
+      video2vec:
+        enabled: true
+        kbApi:
+          tokenSecret: kb-ingest-token
+          tokenSecretKey: KB_INGEST_TOKEN

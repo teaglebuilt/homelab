@@ -1,0 +1,12 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ai
+# Secrets only — video2vec comes from the knowledge-agent Helm chart (release
+# knowledge-agent-doc2vec on application).
+#   video2vec-proxy  Caption proxy, mounted envFrom. YouTube blocks datacenter
+#                    IPs, so without it every transcript returns "blocked".
+#                    WEBSHARE_PROXY_USERNAME + WEBSHARE_PROXY_PASSWORD, or
+#                    YT_HTTP_PROXY / YT_HTTPS_PROXY.
+generators:
+  - secrets-generator.yaml
