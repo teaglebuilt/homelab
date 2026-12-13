@@ -197,16 +197,13 @@ helmCharts:
         write:
           tokenSecret: kb-ingest-token
           tokenSecretKey: KB_INGEST_TOKEN
-      knowledgeAgent:
-        egressOrigins:
-          - http://kb-mcp-read.ai.svc.cluster.local:3000
-          - http://kb-api.ai.svc.cluster.local:3000
-          - http://docs-mcp.ai.svc.cluster.local:3001
-          - http://firecrawl-mcp.automation.svc.cluster.local:3000
-          - https://mcp.context7.com
-          - http://video2vec.ai.svc.cluster.local:3000
-          - http://vllm-selfhosted.ai.svc.cluster.local:8000
-          - https://github.com
+      # Must be a PUBLIC GHCR package (like agent-plugin-solutions-architect).
+      # Git plugins fail golden on kagent 1.0.x; private OCI fails with UNAUTHORIZED.
+      agents:
+        plugin:
+          oci: ghcr.io/teaglebuilt/agent-plugin-knowledge@sha256:5895d6c4c9475936436d51132cd2bc27b2a9b9571aecdafff7658b0d72801077
+          commit: ""
+          skills: [query, insert, collect]
       video2vec:
         enabled: true
         kbApi:
