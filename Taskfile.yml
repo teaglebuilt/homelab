@@ -41,6 +41,11 @@ tasks:
     silent: true
     cmd: noop() { :; }
 
+  bootstrap:
+    desc: Provision both clusters and deploy the platform using Bitwarden
+    cmds:
+      - task: deploy-kubernetes
+
   deploy-kubernetes:
     desc: Provision both clusters and deploy everything, with provisioning secrets injected
     cmds:

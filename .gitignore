@@ -53,3 +53,6 @@ site/
 .envrc.local
 .envrc
 .envrc.bak
+
+/.envrc.*
+/homelab*.env

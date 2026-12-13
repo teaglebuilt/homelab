@@ -18,13 +18,14 @@ env:
   PROXMOX_VE_API_TOKEN: "{{.PROXMOX_NODE_TWO_API_TOKEN}}"
   PROXMOX_VE_SSH_AGENT: "false"
   PROXMOX_VE_SSH_PRIVATE_KEY: "{{.PROXMOX_NODE_TWO_PRIVATE_KEY}}"
+  TF_VAR_proxmox_ssh_private_key: "{{.PROXMOX_NODE_TWO_PRIVATE_KEY}}"
   # TF_LOG: DEBUG
 
 tasks:
   provision-mlops:
     dir: kubernetes
     preconditions:
-      - sh: test -n "{{.PROXMOX_NODE_TWO_API_TOKEN}}"
+      - sh: test -n "$PROXMOX_NODE_TWO_API_TOKEN"
         msg: "PROXMOX_NODE_TWO_API_TOKEN not loaded. Run: task secrets:run -- kubernetes:provision-mlops"
     cmds:
       - |-
@@ -36,7 +37,6 @@ tasks:
           -var master_node_ip=${MLOPS_MASTER_NODE_IP} \
           -var worker_one_node_ip=${MLOPS_WORKER_00_NODE_IP} \
           -var worker_two_node_ip=${MLOPS_WORKER_01_NODE_IP} \
-          -var proxmox_ssh_private_key=${PROXMOX_VE_SSH_PRIVATE_KEY} \
           -var graylog_ip=${GRAYLOG_IP}
       - |-
         tofu -chdir=terraform/mlops apply -auto-approve \
@@ -45,13 +45,12 @@ tasks:
           -var master_node_ip=${MLOPS_MASTER_NODE_IP} \
           -var worker_one_node_ip=${MLOPS_WORKER_00_NODE_IP} \
           -var worker_two_node_ip=${MLOPS_WORKER_01_NODE_IP} \
-          -var proxmox_ssh_private_key=${PROXMOX_VE_SSH_PRIVATE_KEY} \
           -var graylog_ip=${GRAYLOG_IP}
 
   destroy-mlops:
     dir: kubernetes
     preconditions:
-      - sh: test -n "{{.PROXMOX_NODE_TWO_API_TOKEN}}"
+      - sh: test -n "$PROXMOX_NODE_TWO_API_TOKEN"
         msg: "PROXMOX_NODE_TWO_API_TOKEN not loaded. Run: task secrets:run -- kubernetes:destroy-mlops"
     cmds:
       - |-
@@ -63,7 +62,6 @@ tasks:
           -var master_node_ip=${MLOPS_MASTER_NODE_IP} \
           -var worker_one_node_ip=${MLOPS_WORKER_00_NODE_IP} \
           -var worker_two_node_ip=${MLOPS_WORKER_01_NODE_IP} \
-          -var proxmox_ssh_private_key=${PROXMOX_VE_SSH_PRIVATE_KEY} \
           -var graylog_ip=${GRAYLOG_IP}
 
   bootstrap-cluster:
@@ -90,13 +88,14 @@ tasks:
       PROXMOX_VE_ENDPOINT: "https://{{.PROXMOX_NODE_ONE_IP}}:8006"
       PROXMOX_VE_API_TOKEN: "{{.PROXMOX_NODE_ONE_API_TOKEN}}"
       PROXMOX_VE_SSH_PRIVATE_KEY: "{{.PROXMOX_NODE_ONE_PRIVATE_KEY}}"
+      TF_VAR_proxmox_ssh_private_key: "{{.PROXMOX_NODE_ONE_PRIVATE_KEY}}"
     preconditions:
-      - sh: test -n "{{.PROXMOX_NODE_ONE_API_TOKEN}}"
+      - sh: test -n "$PROXMOX_NODE_ONE_API_TOKEN"
         msg: "PROXMOX_NODE_ONE_API_TOKEN not loaded. Run: task secrets:run -- kubernetes:provision-application"
       - sh: '[ -n "$APP_MASTER_NODE_IP" ]'
-        msg: "APP_MASTER_NODE_IP is not set — set APP_MASTER_NODE_IP and APP_WORKER_ONE_NODE_IP in homelab.sops.env (192.168.2.0/24 IPs on pve). See kubernetes/clusters/application/cluster.yaml."
+        msg: "APP_MASTER_NODE_IP is not set — set APP_MASTER_NODE_IP and APP_WORKER_ONE_NODE_IP in Bitwarden homelab-values (192.168.2.0/24 IPs on pve). See kubernetes/clusters/application/cluster.yaml."
       - sh: '[ -n "$APP_WORKER_ONE_NODE_IP" ]'
-        msg: "APP_WORKER_ONE_NODE_IP is not set — add it to homelab.sops.env."
+        msg: "APP_WORKER_ONE_NODE_IP is not set — add it to Bitwarden homelab-values."
     cmds:
       - tofu -chdir=terraform/application init --upgrade
       - |-
@@ -105,26 +104,25 @@ tasks:
           -var app_master_node_ip=${APP_MASTER_NODE_IP} \
           -var app_worker_one_node_ip=${APP_WORKER_ONE_NODE_IP} \
           -var network_gateway=${PROXMOX_NETWORK_GATEWAY} \
-          -var graylog_ip=${GRAYLOG_IP} \
-          -var proxmox_ssh_private_key=${PROXMOX_NODE_ONE_PRIVATE_KEY}
+          -var graylog_ip=${GRAYLOG_IP}
       - |-
         tofu -chdir=terraform/application apply -auto-approve \
           -var app_k8s_api_server_ip=${APP_MASTER_NODE_IP} \
           -var app_master_node_ip=${APP_MASTER_NODE_IP} \
           -var app_worker_one_node_ip=${APP_WORKER_ONE_NODE_IP} \
           -var network_gateway=${PROXMOX_NETWORK_GATEWAY} \
-          -var graylog_ip=${GRAYLOG_IP} \
-          -var proxmox_ssh_private_key=${PROXMOX_NODE_ONE_PRIVATE_KEY}
+          -var graylog_ip=${GRAYLOG_IP}
 
   destroy-application:
     dir: kubernetes
     preconditions:
-      - sh: test -n "{{.PROXMOX_NODE_ONE_API_TOKEN}}"
+      - sh: test -n "$PROXMOX_NODE_ONE_API_TOKEN"
         msg: "PROXMOX_NODE_ONE_API_TOKEN not loaded. Run: task secrets:run -- kubernetes:destroy-application"
     env:
       PROXMOX_VE_ENDPOINT: "https://{{.PROXMOX_NODE_ONE_IP}}:8006"
       PROXMOX_VE_API_TOKEN: "{{.PROXMOX_NODE_ONE_API_TOKEN}}"
       PROXMOX_VE_SSH_PRIVATE_KEY: "{{.PROXMOX_NODE_ONE_PRIVATE_KEY}}"
+      TF_VAR_proxmox_ssh_private_key: "{{.PROXMOX_NODE_ONE_PRIVATE_KEY}}"
     cmds:
       - |-
         tofu -chdir=terraform/application destroy -auto-approve \
@@ -132,8 +130,7 @@ tasks:
           -var app_master_node_ip=${APP_MASTER_NODE_IP} \
           -var app_worker_one_node_ip=${APP_WORKER_ONE_NODE_IP} \
           -var network_gateway=${PROXMOX_NETWORK_GATEWAY} \
-          -var graylog_ip=${GRAYLOG_IP} \
-          -var proxmox_ssh_private_key=${PROXMOX_NODE_ONE_PRIVATE_KEY}
+          -var graylog_ip=${GRAYLOG_IP}
 
   mesh-upgrade:
     summary: Phase 2 — activate ClusterMesh on a cluster (Cilium helm upgrade with the clustermesh overlay)
