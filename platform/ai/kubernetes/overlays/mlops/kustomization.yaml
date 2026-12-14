@@ -182,7 +182,7 @@ helmCharts:
   - name: knowledge-tree
     repo: oci://ghcr.io/teaglebuilt/charts
     releaseName: knowledge-tree
-    version: 4.0.0
+    version: 4.2.0
     namespace: ai
     valuesInline:
       image:
