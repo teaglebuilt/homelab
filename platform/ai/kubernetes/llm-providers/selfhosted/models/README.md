@@ -41,10 +41,20 @@ This profile deviates from the others, deliberately:
   what the pinned image actually offers before adding them:
   `kubectl -n ai exec deploy/vllm-selfhosted -- vllm serve --help | grep -A20 tool-call-parser`.
 
-Verify first on bring-up: `--language-model-only` is what current vLLM docs name for
-dropping the vision tower on hybrid-only models. If the pinned image rejects it, the
-equivalent is setting every modality to zero with
-`--limit-mm-per-prompt '{"image":0,"video":0}'`.
+Every flag here is accepted by v0.35.0 — a 2026-12-14 bring-up reached
+`create_engine_config`, which is past argument parsing, so `--language-model-only`
+exists in this image. Whether it does the right thing is unconfirmed until the model
+actually loads; the fallback is `--limit-mm-per-prompt '{"image":0,"video":0}'`.
+
+**Order matters.** The weights have to exist before this profile is made active, or
+vLLM crashloops on `HFValidationError: Repo id must be in the form ...` — transformers
+falls back to Hub resolution when the local directory is missing, so the error never
+mentions the real problem. The `await-weights` init container now fails with a plain
+message instead. Build order:
+
+1. `task build-heretic` in the model factory, then pin the digest in the job
+2. `task platform:ai:heretic:run` (scales vLLM to 0 itself; the GPU is singular)
+3. only then switch `components:` to this profile and deploy
 
 The result is an alignment-stripped model. Nothing about this profile changes
 ingress — `ModelConfig/llmd-vllm-config` and the agentgateway routes are unchanged

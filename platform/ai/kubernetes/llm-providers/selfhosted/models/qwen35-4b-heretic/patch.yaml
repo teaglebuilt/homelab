@@ -19,6 +19,38 @@ spec:
         homelab.teaglebuilt.dev/hf-model: Qwen/Qwen3.5-4B
         homelab.teaglebuilt.dev/modifier: heretic-2.1.0
     spec:
+      # transformers reports a missing local model dir as an invalid HF repo id,
+      # which is an unhelpful way to learn the job has not run yet.
+      initContainers:
+        - name: await-weights
+          image: busybox:1.36
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          command:
+            - sh
+            - -ec
+            - |
+              d=/data/models/qwen35-4b-heretic
+              if [ ! -f "$d/config.json" ]; then
+                echo "no model at $d" >&2
+                echo "run the modification job first: task platform:ai:heretic:run" >&2
+                exit 1
+              fi
+              echo "found $(ls "$d" | wc -l) files at $d"
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 100m
+              memory: 64Mi
+          volumeMounts:
+            - name: hf-cache
+              mountPath: /data
       containers:
         - name: vllm
           # qwen3_5 needs vLLM >= 0.17; the shared deployment is still on v0.13.0,
