@@ -190,15 +190,13 @@ helmCharts:
   - name: knowledge-agent
     repo: oci://ghcr.io/teaglebuilt/charts
     releaseName: knowledge-agent
-    version: 0.2.2
+    version: 0.2.3
     namespace: ai
     valuesInline:
       mcp:
         write:
           tokenSecret: kb-ingest-token
           tokenSecretKey: KB_INGEST_TOKEN
-      # Must be a PUBLIC GHCR package (like agent-plugin-solutions-architect).
-      # Git plugins fail golden on kagent 1.0.x; private OCI fails with UNAUTHORIZED.
       agents:
         plugin:
           oci: ghcr.io/teaglebuilt/agent-plugin-knowledge@sha256:5895d6c4c9475936436d51132cd2bc27b2a9b9571aecdafff7658b0d72801077
