@@ -10,11 +10,11 @@ helmCharts:
   - name: knowledge-tree
     repo: oci://ghcr.io/teaglebuilt/charts
     releaseName: knowledge-tree-api
-    version: 4.2.0
+    version: 4.2.1
     namespace: ai
     valuesInline:
       image:
-        tag: 0.5.1
+        tag: 0.5.3
       api:
         enabled: true
         auth:
@@ -29,7 +29,7 @@ helmCharts:
   - name: knowledge-agent
     repo: oci://ghcr.io/teaglebuilt/charts
     releaseName: knowledge-agent-doc2vec
-    version: 0.2.3
+    version: 0.2.4
     namespace: ai
     # Mesh stubs only. doc2vec and video2vec run on mlops (knowledge-agent
     # release); this renders the same-named docs-mcp and video2vec Services so

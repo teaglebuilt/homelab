@@ -1,0 +1,93 @@
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: heretic-qwen35-4b
+  namespace: ai
+  labels:
+    app.kubernetes.io/name: heretic-qwen35-4b
+    app.kubernetes.io/part-of: homelab
+    component: model-factory
+  annotations:
+    homelab.teaglebuilt.dev/hf-model: Qwen/Qwen3.5-4B
+    homelab.teaglebuilt.dev/modification-spec: catalog/modifiers/heretic/modification.qwen35-4b.yaml
+spec:
+  backoffLimit: 2
+  # Guards against the run stalling on an interactive prompt. 100 trials is 1-2h here.
+  activeDeadlineSeconds: 21600
+  ttlSecondsAfterFinished: 172800
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: heretic-qwen35-4b
+        app.kubernetes.io/part-of: homelab
+        component: model-factory
+    spec:
+      restartPolicy: Never
+      # Below gpu-serving, so this never preempts vLLM. Drain the GPU first:
+      # task platform:ai:heretic:run handles it.
+      priorityClassName: gpu-training
+      runtimeClassName: nvidia
+      nodeSelector:
+        homelab.teaglebuilt.dev/gpu-node: "true"
+      containers:
+        - name: heretic
+          image: ghcr.io/teaglebuilt/model-factory-heretic:2.1.0
+          imagePullPolicy: IfNotPresent
+          # No args on purpose. Heretic rewrites argv when a bare model id is passed
+          # with other flags, so the whole run is driven by HERETIC_* instead; the
+          # recipe itself is /etc/heretic/config.toml, baked into the image.
+          env:
+            - name: HERETIC_MODEL
+              value: Qwen/Qwen3.5-4B
+            # 0 is the fewest refusals, not the best model. See the recipe README.
+            - name: HERETIC_TRIAL_INDEX
+              value: "0"
+            - name: HERETIC_MODEL_ACTION
+              value: save
+            - name: HERETIC_SAVE_DIRECTORY
+              value: /data/models/qwen35-4b-heretic
+            # Asked unconditionally even without quantization; omitting it hangs the run.
+            - name: HERETIC_EXPORT_STRATEGY
+              value: merge
+            - name: HERETIC_CHECKPOINT_ACTION
+              value: continue
+            # Shares vLLM's cache so the 8.68GiB download is not repeated.
+            - name: HF_HOME
+              value: /data/providers/vllm
+            - name: HUGGINGFACE_HUB_CACHE
+              value: /data/providers/vllm
+            - name: HF_HUB_DISABLE_TELEMETRY
+              value: "1"
+            - name: PYTORCH_ALLOC_CONF
+              value: expandable_segments:True
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: "4"
+              memory: 8Gi
+              nvidia.com/gpu: "1"
+            limits:
+              cpu: "8"
+              # Large because offload_outputs_to_cpu holds baseline logprobs over a
+              # 248320-token vocabulary. Shrink the KL prompt split before raising.
+              memory: 28Gi
+              nvidia.com/gpu: "1"
+          volumeMounts:
+            - name: ai-storage
+              mountPath: /data
+            - name: shm
+              mountPath: /dev/shm
+      volumes:
+        - name: ai-storage
+          persistentVolumeClaim:
+            claimName: vllm-pvc
+        - name: shm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 2Gi

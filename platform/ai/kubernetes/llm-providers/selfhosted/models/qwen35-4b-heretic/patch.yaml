@@ -1,0 +1,42 @@
+---
+# Locally produced decensored Qwen3.5-4B. Weights come from the Heretic job
+# (jobs/heretic), not Hugging Face. See models/README.md for the caveats.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm-selfhosted
+  labels:
+    homelab.teaglebuilt.dev/model: qwen35-4b-heretic
+  annotations:
+    homelab.teaglebuilt.dev/hf-model: Qwen/Qwen3.5-4B
+    homelab.teaglebuilt.dev/modifier: heretic-2.1.0
+spec:
+  template:
+    metadata:
+      labels:
+        homelab.teaglebuilt.dev/model: qwen35-4b-heretic
+      annotations:
+        homelab.teaglebuilt.dev/hf-model: Qwen/Qwen3.5-4B
+        homelab.teaglebuilt.dev/modifier: heretic-2.1.0
+    spec:
+      containers:
+        - name: vllm
+          # qwen3_5 needs vLLM >= 0.17; the shared deployment is still on v0.13.0,
+          # which has no loader for this architecture. Pinned per profile so the
+          # Qwen2.5-Coder parser plugin and the qwen3 profiles keep their version.
+          image: vllm/vllm-openai:v0.35.0
+          args:
+            - "/data/models/qwen35-4b-heretic"
+            - "--served-model-name"
+            - "vllm-selfhosted"
+            - "--port"
+            - "8000"
+            # Drops the 24-layer ViT and returns that memory to the KV cache.
+            - "--language-model-only"
+            - "--max-model-len"
+            - "32768"
+            - "--gpu-memory-utilization"
+            - "0.92"
+            - "--max-num-seqs"
+            - "8"
+            - "--enforce-eager"
