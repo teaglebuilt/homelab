@@ -13,6 +13,6 @@ resources:
   - agent.yaml
 # Exactly one model profile. See models/README.md.
 components:
-  - models/qwen3-8b-awq
+  - models/qwen35-4b-heretic
 generators:
   - secrets-generator.yaml

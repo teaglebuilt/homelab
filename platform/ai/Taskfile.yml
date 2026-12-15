@@ -330,3 +330,72 @@ tasks:
           KUBECONFIG_FILE: '{{.KUBECONFIG_FILE}}'
           AI_NAMESPACE: '{{.AI_NAMESPACE}}'
           TAIL: '{{.TAIL}}'
+
+  heretic:run:
+    desc: >-
+      Run the Heretic modification job for Qwen3.5-4B. The node has one GPU, so
+      this scales vLLM to zero first. TRIAL=<n> exports that Pareto-front trial
+      from an existing study instead of re-optimizing (default 0).
+    dir: ai
+    vars:
+      CLUSTER: '{{.CLUSTER | default "mlops"}}'
+      TRIAL: '{{.TRIAL | default "0"}}'
+      KUBECONFIG_FILE: '{{.ROOT_DIR}}/kubernetes/generated/{{.CLUSTER}}/kubeconfig'
+    preconditions:
+      - sh: test -f '{{.KUBECONFIG_FILE}}'
+        msg: "kubeconfig not found: {{.KUBECONFIG_FILE}}"
+    cmds:
+      - |
+        set -euo pipefail
+        export KUBECONFIG='{{.KUBECONFIG_FILE}}'
+
+        echo "draining the GPU (vllm-selfhosted -> 0 replicas)"
+        kubectl -n ai scale deployment/vllm-selfhosted --replicas=0
+        kubectl -n ai wait --for=delete pod -l app=vllm-selfhosted --timeout=120s || true
+
+        name="heretic-qwen35-4b-$(date +%s)"
+        kustomize build {{.KUSTOMIZE_FLAGS}} kubernetes/jobs/heretic \
+          | python3 -c '
+        import json, sys, yaml
+        job = yaml.safe_load(sys.stdin)
+        job["metadata"]["name"] = sys.argv[1]
+        env = job["spec"]["template"]["spec"]["containers"][0]["env"]
+        for e in env:
+            if e["name"] == "HERETIC_TRIAL_INDEX":
+                e["value"] = sys.argv[2]
+        json.dump(job, sys.stdout)
+        ' "$name" '{{.TRIAL}}' \
+          | kubectl create -f -
+
+        echo
+        echo "job: $name  (trial-index {{.TRIAL}})"
+        echo "follow:  task platform:ai:heretic:logs CLUSTER={{.CLUSTER}}"
+        echo "restore: task platform:ai:heretic:restore CLUSTER={{.CLUSTER}}"
+
+  heretic:logs:
+    desc: Follow the most recent Heretic job, where the Pareto front is printed
+    dir: ai
+    vars:
+      CLUSTER: '{{.CLUSTER | default "mlops"}}'
+      KUBECONFIG_FILE: '{{.ROOT_DIR}}/kubernetes/generated/{{.CLUSTER}}/kubeconfig'
+    cmds:
+      - |
+        set -euo pipefail
+        export KUBECONFIG='{{.KUBECONFIG_FILE}}'
+        pod="$(kubectl -n ai get pods -l app.kubernetes.io/name=heretic-qwen35-4b \
+          --sort-by=.metadata.creationTimestamp -o name | tail -1)"
+        if [ -z "$pod" ]; then echo "no heretic pod found" >&2; exit 1; fi
+        kubectl -n ai logs -f "$pod"
+
+  heretic:restore:
+    desc: Give the GPU back to vLLM after a Heretic run
+    dir: ai
+    vars:
+      CLUSTER: '{{.CLUSTER | default "mlops"}}'
+      KUBECONFIG_FILE: '{{.ROOT_DIR}}/kubernetes/generated/{{.CLUSTER}}/kubeconfig'
+    cmds:
+      - |
+        set -euo pipefail
+        export KUBECONFIG='{{.KUBECONFIG_FILE}}'
+        kubectl -n ai scale deployment/vllm-selfhosted --replicas=1
+        kubectl -n ai rollout status deployment/vllm-selfhosted --timeout=10m
