@@ -4,7 +4,7 @@ kind: Kustomization
 namespace: ai
 resources:
   - ../../base
-  - ../../integrations
+  - ../../apps/openwebui
   - ../../apps/kb-api
 helmCharts:
   - name: knowledge-tree
