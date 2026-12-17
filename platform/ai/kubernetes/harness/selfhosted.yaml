@@ -2,7 +2,7 @@
 apiVersion: api.kagent.dev/v1alpha3
 kind: Harness
 metadata:
-  name: kagent
+  name: local-harness
   namespace: ai
 spec:
   kagent:
@@ -14,7 +14,8 @@ spec:
           name: llmd-vllm-config
     memory:
       modelConfigRef:
-        name: openai-embeddings
+        name: local-embeddings
+      ttlDays: 3650
   # Prompts/replies on generate_content spans for agentevals graders.
   # Overrides config.runtimeDefaults.telemetry.captureContent for this harness.
   env:

@@ -10,6 +10,9 @@ resources:
   - backend.yaml
   - httproute.yaml
   - modelconfig.yaml
+  - embeddings-deployment.yaml
+  - embeddings-service.yaml
+  - embeddings-modelconfig.yaml
   - agent.yaml
 # Exactly one model profile. See models/README.md.
 components:

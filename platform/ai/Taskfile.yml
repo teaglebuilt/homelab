@@ -282,13 +282,14 @@ tasks:
     requires:
       vars: [AGENT]
     vars:
-      CHART_DIR: '{{.TASKFILE_DIR}}/agents/{{.AGENT}}/chart'
+      AGENTS_DIR: '{{.AGENTS_DIR | default "../../../platform/ai/agents/agents"}}'
+      CHART_DIR: '{{.TASKFILE_DIR}}/{{.AGENTS_DIR}}/{{.AGENT}}/chart'
       OCI_REGISTRY: '{{.OCI_REGISTRY | default "oci://ghcr.io/teaglebuilt/charts"}}'
     preconditions:
       - sh: command -v helm >/dev/null
         msg: helm not found on PATH
       - sh: test -f '{{.CHART_DIR}}/Chart.yaml'
-        msg: Chart not found at agents/{{.AGENT}}/chart/Chart.yaml
+        msg: Chart not found at {{.CHART_DIR}}
     cmds:
       - |
         set -euo pipefail

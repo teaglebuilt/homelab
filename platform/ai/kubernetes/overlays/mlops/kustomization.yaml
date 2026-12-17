@@ -6,7 +6,6 @@ resources:
   - ../../aigateway
   - ../../providers
   - ../../harness
-  - ../../prompts
   - ../../agents
   - ../../routes
   - ../../substrate
@@ -199,6 +198,7 @@ helmCharts:
           tokenSecret: kb-ingest-token
           tokenSecretKey: KB_INGEST_TOKEN
       agents:
+        harness: local-harness
         plugin:
           oci: ghcr.io/teaglebuilt/agent-plugin-knowledge@sha256:5895d6c4c9475936436d51132cd2bc27b2a9b9571aecdafff7658b0d72801077
           commit: ""

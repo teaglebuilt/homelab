@@ -1,0 +1,19 @@
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: local-embeddings
+  namespace: ai
+  labels:
+    ai.homelab/tier: local
+    ai.homelab/paid: "false"
+    ai.homelab/route: local
+spec:
+  apiKeySecret: llmd-dummy-api-key
+  apiKeySecretKey: api-key
+  model: BAAI/bge-base-en-v1.5
+  provider: OpenAI
+  stream: true
+  openAI:
+    baseUrl: http://tei-embeddings.ai.svc.cluster.local:8080/v1
+    timeout: 60

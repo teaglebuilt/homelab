@@ -38,4 +38,4 @@ spec:
     ref:
       name: llmd-inference-agent
   harnessRef:
-    name: kagent
+    name: local-harness

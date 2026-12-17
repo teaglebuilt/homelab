@@ -1,0 +1,88 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tei-embeddings
+  namespace: ai
+  labels:
+    app: tei-embeddings
+    app.kubernetes.io/name: tei-embeddings
+    app.kubernetes.io/part-of: homelab
+    component: embedding-provider
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: tei-embeddings
+  template:
+    metadata:
+      labels:
+        app: tei-embeddings
+        app.kubernetes.io/name: tei-embeddings
+        app.kubernetes.io/part-of: homelab
+        component: embedding-provider
+    spec:
+      containers:
+        - name: tei
+          image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8@sha256:8de25e75ce39617f17f2f6c77d60a4f75b65e779ed5005420eb1400072a15c1c
+          imagePullPolicy: IfNotPresent
+          args:
+            - --model-id=BAAI/bge-base-en-v1.5
+            - --port=8080
+            # kagent memories can exceed the model's 512-token window; without
+            # this TEI rejects them instead of truncating.
+            - --auto-truncate
+          env:
+            - name: HF_HOME
+              value: /data/providers/tei
+            - name: HUGGINGFACE_HUB_CACHE
+              value: /data/providers/tei
+            - name: HF_HUB_DISABLE_TELEMETRY
+              value: "1"
+          ports:
+            - containerPort: 8080
+              name: http
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          resources:
+            requests:
+              cpu: 500m
+              memory: 1Gi
+            limits:
+              cpu: "4"
+              memory: 3Gi
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+              scheme: HTTP
+            failureThreshold: 30
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+              scheme: HTTP
+            periodSeconds: 10
+            failureThreshold: 6
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+              scheme: HTTP
+            periodSeconds: 30
+            failureThreshold: 3
+          volumeMounts:
+            - name: hf-cache
+              mountPath: /data
+      volumes:
+        - name: hf-cache
+          persistentVolumeClaim:
+            claimName: vllm-pvc
