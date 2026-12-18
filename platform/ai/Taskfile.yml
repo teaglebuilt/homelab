@@ -203,17 +203,6 @@ tasks:
     cmds:
       - kubectl describe node mlops-work-00 | grep -A5 "Capacity"
 
-  create-nvcr-secret:
-    vars:
-      CLUSTER: '{{.CLUSTER | default "mlops"}}'
-      KUBECONFIG_FILE: '{{.ROOT_DIR}}/kubernetes/generated/{{.CLUSTER}}/kubeconfig'
-    cmds:
-      - |-
-        KUBECONFIG='{{.KUBECONFIG_FILE}}' kubectl create secret docker-registry ngc-secret -n ai \
-          --docker-server=nvcr.io \
-          --docker-username='$oauthtoken' \
-          --docker-password='{{.NGC_API_KEY}}'
-
   build-claude-harness:
     desc: Build and push the Claude harness with a newer Claude Code (VERSION=latest by default)
     vars:

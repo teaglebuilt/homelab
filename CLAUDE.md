@@ -50,7 +50,8 @@ docs/                 # MkDocs documentation site
 - Helmfile stages are numbered and ordered. Dependencies between releases use `needs:`.
 - Helm values files live alongside the app in `kubernetes/apps/<category>/<app>/`.
 - Kustomize is used inside Helmfile hooks (`kustomize build ... | kubectl apply`) for post-install resources.
-- Environment variables are sourced from `kubernetes/.env` and `containers/.env` via Taskfile dotenv.
+- Secrets and host values come from Bitwarden: `.envrc` evals `scripts/secrets/export.py` against the items in `scripts/secrets/contract.json`, so an unlocked vault (`export BW_SESSION="$(bw unlock --raw)"`) is a prerequisite for every Terraform task.
+- `containers/.env` and `platform/observability/.env` are still loaded via Taskfile dotenv. Note dotenv beats the shell in template scope (`{{.VAR}}`) while the shell wins in command scope (`${VAR}`), so a dotenv entry duplicating a vault key silently shadows it.
 - SOPS-encrypted secrets match `kubernetes/*` and `platform/*` path patterns.
 - The homelab-gateway chart is a wrapper: it vendors kgateway CRDs + kgateway as subchart dependencies, then adds Gateway/HTTPRoute/Certificate templates on top.
 - Platform services that need K8s resources put them in a `kubernetes/` subdirectory (e.g., `platform/ai/kubernetes/`).

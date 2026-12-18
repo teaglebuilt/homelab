@@ -43,6 +43,8 @@ tasks:
 
   deploy-kubernetes:
     cmds:
+      - task: kubernetes:preflight-secrets
+        vars: { VARS: 'PROXMOX_NODE_ONE_PRIVATE_KEY PROXMOX_NODE_TWO_PRIVATE_KEY PROXMOX_NODE_ONE_API_TOKEN PROXMOX_NODE_TWO_API_TOKEN PROXMOX_NODE_ONE_IP PROXMOX_NODE_TWO_IP PROXMOX_NETWORK_GATEWAY GRAYLOG_IP APP_MASTER_NODE_IP APP_WORKER_ONE_NODE_IP MLOPS_MASTER_NODE_IP MLOPS_WORKER_00_NODE_IP MLOPS_WORKER_01_NODE_IP CLOUDFLARE_TUNNEL_ID CLOUDFLARE_ACCOUNT_TAG' }
       - task: kubernetes:provision-application
       - task: kubernetes:provision-mlops
       - task: kubernetes:bootstrap-cluster

@@ -15,9 +15,19 @@ tasks:
     cmds:
       - kubectl run -it --rm --restart=Never --image=infoblox/dnstools:latest dnstools
 
-  cleanup-pods:
+  clear-evicted:
+    desc: Delete Evicted pods on CLUSTER (mlops or application); NAMESPACE scopes it, DRY_RUN=true only lists
+    requires:
+      vars: [CLUSTER]
+    vars:
+      KUBECONFIG_FILE: '{{.TASKFILE_DIR}}/../../generated/{{.CLUSTER}}/kubeconfig'
+      NAMESPACE: '{{.NAMESPACE | default ""}}'
+      DRY_RUN: '{{.DRY_RUN | default "false"}}'
+    preconditions:
+      - sh: 'test -f {{.KUBECONFIG_FILE}}'
+        msg: "kubeconfig missing at {{.KUBECONFIG_FILE}} — expected CLUSTER=mlops or CLUSTER=application."
     cmds:
-      - kubectl get pod -n {{.POD}} | grep Evicted | awk '{print $1}' | xargs kubectl delete pod -n studytonight
+      - '{{.TASKFILE_DIR}}/clear-evicted.sh {{.KUBECONFIG_FILE}} "{{.NAMESPACE}}" {{.DRY_RUN}}'
 
   merge-kubeconfig:
     summary: Merge both cluster kubeconfigs (mlops + application) into ~/.kube/config so kubectl/k9s can `:ctx` between mlops and application
