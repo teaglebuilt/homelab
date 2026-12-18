@@ -146,10 +146,14 @@ case "$key" in
     stored=$(printf '%s' "$b64" | base64 -d 2>/dev/null || true)
     probe=$(curl -s -o /dev/null -w '%{http_code}' \
       -H "Authorization: ${stored}" -H 'content-type: application/json' \
+      -H 'accept: application/json, text/event-stream' \
       --data-raw '{}' "$url/mcp-server/http") || probe="000"
-    if [ "$probe" = "401" ]; then
-      fail "stored MCP token was rejected. Run task platform:ai:n8n:mcp-token:rotate"
-    fi
+    case "$probe" in
+      401)
+        fail "stored MCP token was rejected. Run task platform:ai:n8n:mcp-token:rotate" ;;
+      403)
+        fail "n8n refused MCP: access is disabled instance-wide. Set N8N_MCP_MANAGED_BY_ENV=true and N8N_MCP_ACCESS_ENABLED=true on the n8n deployment (mcp.access.enabled in the n8n settings table)." ;;
+    esac
     echo "MCP key already exists; leaving ${ns}/${secret} unchanged"
     exit 0
     ;;
