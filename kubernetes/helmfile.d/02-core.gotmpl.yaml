@@ -97,6 +97,7 @@ releases:
           - -c
           - |
             export CLOUDFLARE_DOMAIN={{ $extDomain | quote }}
+            export EMAIL={{ requiredEnv "EMAIL" | quote }}
             kustomize build ../apps/security/cert-manager \
               --enable-helm --enable-exec --enable-alpha-plugins | envsubst | kubectl apply -f -
 
