@@ -76,7 +76,7 @@ resource "proxmox_virtual_environment_container" "portainer" {
     }
 
     user_account {
-      keys     = [file(var.proxmox_ssh_public_key)]
+      keys     = [local.proxmox_ssh_pub]
       password = random_password.ubuntu_container_password.result
     }
   }
@@ -85,7 +85,7 @@ resource "proxmox_virtual_environment_container" "portainer" {
     connection {
       type        = "ssh"
       user        = "root"
-      private_key = file(var.proxmox_ssh_private_key)
+      private_key = local.proxmox_ssh_pem
       host        = var.portainer_ip
     }
 
@@ -103,7 +103,7 @@ resource "proxmox_virtual_environment_container" "portainer" {
     connection {
       type        = "ssh"
       user        = "root"
-      private_key = file(var.proxmox_ssh_private_key)
+      private_key = local.proxmox_ssh_pem
       host        = var.portainer_ip
     }
 

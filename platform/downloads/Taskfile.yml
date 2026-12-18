@@ -9,6 +9,8 @@ tasks:
     dir: downloads
     summary: Deploy downloads stack (Gluetun VPN + qBittorrent) via Portainer
     cmds:
+      - task: ::preflight-secrets
+        vars: { VARS: 'PORTAINER_IP PORTAINER_API_KEY' }
       - |-
         {{.TERRAFORM}} init --upgrade
       - |-
@@ -29,6 +31,8 @@ tasks:
   destroy:
     dir: downloads
     cmds:
+      - task: ::preflight-secrets
+        vars: { VARS: 'PORTAINER_IP PORTAINER_API_KEY' }
       - |-
         {{.TERRAFORM}} destroy -auto-approve \
           -var portainer_ip=$PORTAINER_IP \

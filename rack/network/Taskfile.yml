@@ -6,8 +6,14 @@ vars:
 
 tasks:
   generate-tfvars:
+    dir: rack/network
     summary: Generate terraform.tfvars from template using environment variables
+    vars:
+      TPL_VARS:
+        sh: grep -oE '\$\{[A-Z_][A-Z0-9_]*\}' terraform/terraform.tfvars.tpl | tr -d '${}' | sort -u | tr '\n' ' '
     cmds:
+      - task: :preflight-secrets
+        vars: { VARS: '{{.TPL_VARS}}' }
       - envsubst < terraform/terraform.tfvars.tpl > terraform/terraform.tfvars
     sources:
       - terraform/terraform.tfvars.tpl

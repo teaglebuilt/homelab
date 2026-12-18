@@ -21,27 +21,10 @@ env:
   # TF_LOG: DEBUG
 
 tasks:
-  preflight-secrets:
-    internal: true
-    requires:
-      vars: [VARS]
-    cmds:
-      - |
-        missing=""
-        for v in {{.VARS}}; do
-          eval "val=\${$v:-}"
-          [ -n "$val" ] || missing="$missing $v"
-        done
-        if [ -n "$missing" ]; then
-          echo "preflight-secrets: missing from the environment:$missing" >&2
-          echo 'preflight-secrets: export BW_SESSION="$(bw unlock --raw)" && direnv reload' >&2
-          exit 1
-        fi
-
   provision-mlops:
     dir: kubernetes
     cmds:
-      - task: preflight-secrets
+      - task: :preflight-secrets
         vars: { VARS: 'PROXMOX_NODE_TWO_PRIVATE_KEY PROXMOX_NODE_TWO_API_TOKEN PROXMOX_NODE_TWO_IP PROXMOX_NETWORK_GATEWAY GRAYLOG_IP MLOPS_MASTER_NODE_IP MLOPS_WORKER_00_NODE_IP MLOPS_WORKER_01_NODE_IP' }
       - |-
         tofu -chdir=terraform/mlops init --upgrade
@@ -67,7 +50,7 @@ tasks:
   destroy-mlops:
     dir: kubernetes
     cmds:
-      - task: preflight-secrets
+      - task: :preflight-secrets
         vars: { VARS: 'PROXMOX_NODE_TWO_PRIVATE_KEY PROXMOX_NODE_TWO_API_TOKEN PROXMOX_NODE_TWO_IP PROXMOX_NETWORK_GATEWAY GRAYLOG_IP MLOPS_MASTER_NODE_IP MLOPS_WORKER_00_NODE_IP MLOPS_WORKER_01_NODE_IP' }
       - |-
         tofu -chdir=terraform/mlops init --upgrade
@@ -172,7 +155,7 @@ tasks:
       PROXMOX_VE_API_TOKEN: "{{.PROXMOX_NODE_ONE_API_TOKEN}}"
       PROXMOX_VE_SSH_PRIVATE_KEY: "{{.PROXMOX_NODE_ONE_PRIVATE_KEY}}"
     cmds:
-      - task: preflight-secrets
+      - task: :preflight-secrets
         vars: { VARS: 'PROXMOX_NODE_ONE_PRIVATE_KEY PROXMOX_NODE_ONE_API_TOKEN PROXMOX_NODE_ONE_IP PROXMOX_NETWORK_GATEWAY GRAYLOG_IP APP_MASTER_NODE_IP APP_WORKER_ONE_NODE_IP' }
       - tofu -chdir=terraform/application init --upgrade
       - |-
@@ -199,7 +182,7 @@ tasks:
       PROXMOX_VE_API_TOKEN: "{{.PROXMOX_NODE_ONE_API_TOKEN}}"
       PROXMOX_VE_SSH_PRIVATE_KEY: "{{.PROXMOX_NODE_ONE_PRIVATE_KEY}}"
     cmds:
-      - task: preflight-secrets
+      - task: :preflight-secrets
         vars: { VARS: 'PROXMOX_NODE_ONE_PRIVATE_KEY PROXMOX_NODE_ONE_API_TOKEN PROXMOX_NODE_ONE_IP PROXMOX_NETWORK_GATEWAY GRAYLOG_IP APP_MASTER_NODE_IP APP_WORKER_ONE_NODE_IP' }
       - |-
         tofu -chdir=terraform/application destroy -auto-approve \

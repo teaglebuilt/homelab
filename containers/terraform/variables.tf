@@ -4,13 +4,24 @@ variable "proxmox_server_ip" {
 }
 
 variable proxmox_ssh_public_key {
-  description = "Path to the SSH public key file"
+  description = "SSH public key for the Proxmox node: the key line, or a path to the .pub file"
   type        = string
+
+  validation {
+    condition     = trimspace(var.proxmox_ssh_public_key) != ""
+    error_message = "proxmox_ssh_public_key is empty. Is the Bitwarden vault locked? export BW_SESSION=\"$(bw unlock --raw)\" && direnv reload"
+  }
 }
 
 variable proxmox_ssh_private_key {
-  description = "Path to the SSH private key file"
+  description = "SSH private key for the Proxmox node: PEM contents, or a path to the key file"
   type        = string
+  sensitive   = true
+
+  validation {
+    condition     = trimspace(var.proxmox_ssh_private_key) != ""
+    error_message = "proxmox_ssh_private_key is empty. Is the Bitwarden vault locked? export BW_SESSION=\"$(bw unlock --raw)\" && direnv reload"
+  }
 }
 
 variable "network_gateway" {

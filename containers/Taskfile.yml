@@ -9,8 +9,8 @@ tasks:
     dir: containers
     summary: Standup lxc container with portainer for container management
     env:
-      PROXMOX_VE_USERNAME: "${PROXMOX_USERNAME}"
-      PROXMOX_VE_PASSWORD: "${PROXMOX_PASSWORD}"
+      PROXMOX_VE_USERNAME: "{{.PROXMOX_USERNAME}}"
+      PROXMOX_VE_PASSWORD: "{{.PROXMOX_PASSWORD}}"
       PROXMOX_VE_ENDPOINT: "https://{{.PROXMOX_NODE_ONE_IP}}:8006"
       PROXMOX_VE_API_TOKEN: "{{.PROXMOX_NODE_ONE_API_TOKEN}}"
       PROXMOX_VE_SSH_AGENT: "false"
@@ -19,6 +19,8 @@ tasks:
       WIREGUARD_PUBLIC_KEY: "{{ .WIREGUARD_PUBLIC_KEY }}"
       WIREGUARD_PRIVATE_KEY: "{{ .WIREGUARD_PRIVATE_KEY }}"
     cmds:
+      - task: :preflight-secrets
+        vars: { VARS: 'PROXMOX_USERNAME PROXMOX_PASSWORD PROXMOX_NODE_ONE_IP PROXMOX_NODE_ONE_API_TOKEN PROXMOX_NODE_ONE_PUBLIC_KEY PROXMOX_NODE_ONE_PRIVATE_KEY PORTAINER_IP PROXMOX_NETWORK_GATEWAY' }
       - |-
         {{.TERRAFORM}} init --upgrade
       - |-
@@ -63,6 +65,8 @@ tasks:
       WIREGUARD_PUBLIC_KEY: "{{ .WIREGUARD_PUBLIC_KEY }}"
       WIREGUARD_PRIVATE_KEY: "{{ .WIREGUARD_PRIVATE_KEY }}"
     cmds:
+      - task: :preflight-secrets
+        vars: { VARS: 'PROXMOX_USERNAME PROXMOX_PASSWORD PROXMOX_NODE_ONE_IP PROXMOX_NODE_ONE_API_TOKEN PROXMOX_NODE_ONE_PUBLIC_KEY PROXMOX_NODE_ONE_PRIVATE_KEY PORTAINER_IP PROXMOX_NETWORK_GATEWAY' }
       - |-
         {{.TERRAFORM}} destroy -auto-approve \
           -var proxmox_server_ip=$PROXMOX_NODE_ONE_IP \

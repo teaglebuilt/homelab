@@ -8,6 +8,8 @@ tasks:
   provision:
     dir: media
     cmds:
+      - task: ::preflight-secrets
+        vars: { VARS: 'PORTAINER_IP PORTAINER_API_KEY' }
       - |-
         {{.TERRAFORM}} init --upgrade
       - |-
@@ -22,6 +24,8 @@ tasks:
   destroy:
     dir: media
     cmds:
+      - task: ::preflight-secrets
+        vars: { VARS: 'PORTAINER_IP PORTAINER_API_KEY' }
       - |-
         {{.TERRAFORM}} destroy -auto-approve \
           -var portainer_ip=$PORTAINER_IP \

@@ -41,6 +41,23 @@ tasks:
     silent: true
     cmd: noop() { :; }
 
+  preflight-secrets:
+    internal: true
+    requires:
+      vars: [VARS]
+    cmds:
+      - |
+        missing=""
+        for v in {{.VARS}}; do
+          eval "val=\${$v:-}"
+          [ -n "$val" ] || missing="$missing $v"
+        done
+        if [ -n "$missing" ]; then
+          echo "preflight-secrets: missing from the environment:$missing" >&2
+          echo 'preflight-secrets: export BW_SESSION="$(bw unlock --raw)" && direnv reload' >&2
+          exit 1
+        fi
+
   deploy-kubernetes:
     cmds:
       - task: kubernetes:preflight-secrets

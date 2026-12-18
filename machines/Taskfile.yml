@@ -10,8 +10,8 @@ tasks:
     env:
       # Ensure nothing in the caller environment turns API verification back on for broken/split-brain certs.
       PROXMOX_VE_INSECURE: "true"
-      PROXMOX_VE_USERNAME: "${PROXMOX_USERNAME}"
-      PROXMOX_VE_PASSWORD: "${PROXMOX_PASSWORD}"
+      PROXMOX_VE_USERNAME: "{{.PROXMOX_USERNAME}}"
+      PROXMOX_VE_PASSWORD: "{{.PROXMOX_PASSWORD}}"
       PROXMOX_VE_ENDPOINT: "https://{{.PROXMOX_NODE_ONE_IP}}:8006"
       PROXMOX_VE_API_TOKEN: "{{.PROXMOX_NODE_ONE_API_TOKEN}}"
       PROXMOX_VE_SSH_AGENT: "false"
@@ -22,6 +22,8 @@ tasks:
       # Mismatched names cause Proxmox to return HTTP 596 / SSL routines::certificate verify failed.
       PROXMOX_NODE: '{{.PROXMOX_NODE_ONE_NAME | default "pve"}}'
     cmds:
+      - task: :preflight-secrets
+        vars: { VARS: 'PROXMOX_USERNAME PROXMOX_PASSWORD PROXMOX_NODE_ONE_IP PROXMOX_NODE_ONE_API_TOKEN PROXMOX_NODE_ONE_PUBLIC_KEY PROXMOX_NODE_ONE_PRIVATE_KEY' }
       - |-
         {{.TERRAFORM}} init --upgrade \
           -var proxmox_node={{.PROXMOX_NODE}} \
@@ -42,8 +44,8 @@ tasks:
     dir: private/workspace
     env:
       PROXMOX_VE_INSECURE: "true"
-      PROXMOX_VE_USERNAME: "${PROXMOX_USERNAME}"
-      PROXMOX_VE_PASSWORD: "${PROXMOX_PASSWORD}"
+      PROXMOX_VE_USERNAME: "{{.PROXMOX_USERNAME}}"
+      PROXMOX_VE_PASSWORD: "{{.PROXMOX_PASSWORD}}"
       PROXMOX_VE_ENDPOINT: "https://{{.PROXMOX_NODE_ONE_IP}}:8006"
       PROXMOX_VE_API_TOKEN: "{{.PROXMOX_NODE_ONE_API_TOKEN}}"
       PROXMOX_VE_SSH_AGENT: "false"
@@ -52,6 +54,8 @@ tasks:
     vars:
       PROXMOX_NODE: '{{.PROXMOX_NODE_ONE_NAME | default "pve"}}'
     cmds:
+      - task: :preflight-secrets
+        vars: { VARS: 'PROXMOX_USERNAME PROXMOX_PASSWORD PROXMOX_NODE_ONE_IP PROXMOX_NODE_ONE_API_TOKEN PROXMOX_NODE_ONE_PUBLIC_KEY PROXMOX_NODE_ONE_PRIVATE_KEY' }
       - "{{.TERRAFORM}} init --upgrade"
       - |-
         {{.TERRAFORM}} plan \
@@ -66,8 +70,8 @@ tasks:
     dir: private/egress
     env:
       PROXMOX_VE_INSECURE: "true"
-      PROXMOX_VE_USERNAME: "${PROXMOX_USERNAME}"
-      PROXMOX_VE_PASSWORD: "${PROXMOX_PASSWORD}"
+      PROXMOX_VE_USERNAME: "{{.PROXMOX_USERNAME}}"
+      PROXMOX_VE_PASSWORD: "{{.PROXMOX_PASSWORD}}"
       PROXMOX_VE_ENDPOINT: "https://{{.PROXMOX_NODE_ONE_IP}}:8006"
       PROXMOX_VE_API_TOKEN: "{{.PROXMOX_NODE_ONE_API_TOKEN}}"
       PROXMOX_VE_SSH_AGENT: "false"
@@ -76,6 +80,8 @@ tasks:
     vars:
       PROXMOX_NODE: '{{.PROXMOX_NODE_ONE_NAME | default "pve"}}'
     cmds:
+      - task: :preflight-secrets
+        vars: { VARS: 'PROXMOX_USERNAME PROXMOX_PASSWORD PROXMOX_NODE_ONE_IP PROXMOX_NODE_ONE_API_TOKEN PROXMOX_NODE_ONE_PUBLIC_KEY PROXMOX_NODE_ONE_PRIVATE_KEY' }
       - "{{.TERRAFORM}} init --upgrade"
       - |-
         {{.TERRAFORM}} plan \

@@ -65,10 +65,9 @@ tasks:
   provision:
     dir: observability
     summary: Provision observability stack via OpenTofu (requires .env or direnv)
-    # preconditions:
-    #   - sh: 'test -n "$PORTAINER_IP" && test -n "$PORTAINER_API_KEY"'
-    #     msg: "Set PORTAINER_IP and PORTAINER_API_KEY in .env (see downloads stack) or export via direnv"
     cmds:
+      - task: ::preflight-secrets
+        vars: { VARS: 'PORTAINER_IP PORTAINER_API_KEY' }
       - |-
         {{.TERRAFORM}} init
       - |-
@@ -102,6 +101,8 @@ tasks:
     dir: observability
     summary: Destroy observability OpenTofu resources (Portainer stack)
     cmds:
+      - task: ::preflight-secrets
+        vars: { VARS: 'PORTAINER_IP PORTAINER_API_KEY' }
       - |-
         {{.TERRAFORM}} destroy -auto-approve \
           -var portainer_ip="$PORTAINER_IP" \
