@@ -11,7 +11,7 @@ spec:
       eventRetentionSize: 20
       summarizer:
         modelConfigRef:
-          name: text-embedding-3-small
+          name: openai-embeddings
     memory:
       modelConfigRef:
         name: local-embeddings
