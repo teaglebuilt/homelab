@@ -71,4 +71,6 @@ spec:
             - "0.92"
             - "--max-num-seqs"
             - "8"
+            - "--tool-call-parser"
+            - "hermes"
             - "--enforce-eager"

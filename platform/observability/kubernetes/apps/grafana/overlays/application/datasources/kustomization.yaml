@@ -6,3 +6,4 @@ resources:
   - alertmanager.yaml
   - tempo.yaml
   - loki.yaml
+  - agent-learning.yaml

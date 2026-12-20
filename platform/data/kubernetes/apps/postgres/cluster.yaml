@@ -64,6 +64,14 @@ spec:
         connectionLimit: 5
         passwordSecret:
           name: pg-agent-learning-ingest-secret
+      # Grafana / notebooks: SELECT on agent_learning records and reporting
+      # views only (granted by platform-agents migration 0004).
+      - name: agent_learning_reader
+        ensure: present
+        login: true
+        connectionLimit: 5
+        passwordSecret:
+          name: pg-agent-learning-reader-secret
       # doc2vec controller (knowledge-agent chart). Same password as the
       # DATABASE_URL in ai/doc2vec-database; rotate both together.
       - name: doc2vec

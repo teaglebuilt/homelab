@@ -5,3 +5,4 @@ resources:
   - ai-traffic.yaml
   - network-operations.yaml
   - n8n.yaml
+  - agent-learning.yaml

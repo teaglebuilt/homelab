@@ -1,0 +1,40 @@
+---
+# agent_learning (platform-agents learning/) as the read-only reporting role.
+# Secret pg-agent-learning-reader-secret is reflected from data/ (SOPS, postgres app).
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDatasource
+metadata:
+  name: agent-learning
+  namespace: observability
+spec:
+  instanceSelector:
+    matchLabels:
+      dashboards: grafana
+  valuesFrom:
+    - targetPath: user
+      valueFrom:
+        secretKeyRef:
+          name: pg-agent-learning-reader-secret
+          key: username
+    - targetPath: secureJsonData.password
+      valueFrom:
+        secretKeyRef:
+          name: pg-agent-learning-reader-secret
+          key: password
+  datasource:
+    name: Agent Learning
+    uid: agent-learning
+    type: grafana-postgresql-datasource
+    access: proxy
+    orgId: 1
+    url: postgres-rw.data.svc.cluster.local:5432
+    user: ${username}
+    isDefault: false
+    editable: false
+    jsonData:
+      database: agent_learning
+      sslmode: disable
+      postgresVersion: 1600
+      maxOpenConns: 5
+    secureJsonData:
+      password: ${password}

@@ -130,12 +130,12 @@ tasks:
   vllm:model:
     desc: >-
       Point selfhosted vLLM at a model profile under
-      kubernetes/llm-providers/selfhosted/models/<name>. Pass the directory
+      kubernetes/providers/selfhosted/models/<name>. Pass the directory
       name as CLI_ARGS (e.g. task ai:vllm:model -- qwen25-coder-7b-awq).
     dir: ai
     vars:
       MODEL: '{{.CLI_ARGS | trim}}'
-      SELFHOSTED: kubernetes/llm-providers/selfhosted
+      SELFHOSTED: kubernetes/providers/selfhosted
       KUSTOMIZATION: '{{.SELFHOSTED}}/kustomization.yaml'
     cmds:
       - |
@@ -166,7 +166,7 @@ tasks:
     desc: List selfhosted vLLM model profiles and show the active one
     dir: ai
     vars:
-      SELFHOSTED: kubernetes/llm-providers/selfhosted
+      SELFHOSTED: kubernetes/providers/selfhosted
     cmds:
       - |
         echo "profiles:"

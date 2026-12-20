@@ -42,6 +42,9 @@ spec:
               )
       filter/not_from_agentevals:
         error_mode: ignore
+        traces:
+          span:
+            - resource.attributes["service.name"] == "agentevals"
         logs:
           log_record:
             - resource.attributes["service.name"] == "agentevals"
@@ -88,7 +91,7 @@ spec:
           exporters: [otlp/gateway, debug]
         traces/agentevals:
           receivers: [otlp]
-          processors: [memory_limiter, filter/kagent_taskstore, batch]
+          processors: [memory_limiter, filter/kagent_taskstore, filter/not_from_agentevals, batch]
           exporters: [otlphttp/agentevals]
         logs:
           receivers: [otlp]
