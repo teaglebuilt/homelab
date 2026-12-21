@@ -17,3 +17,21 @@ helmCharts:
       harness: openai-harness
       model:
         name: claude-opus-5-gateway
+  - name: workflow-agent
+    repo: oci://ghcr.io/teaglebuilt/charts
+    version: 0.1.0
+    releaseName: workflow-agent
+    namespace: ai
+    valuesInline:
+      harness: local-harness
+      model:
+        name: llmd-vllm-config
+  - name: innovation-agent
+    repo: oci://ghcr.io/teaglebuilt/charts
+    version: 0.2.0
+    releaseName: innovation-agent
+    namespace: ai
+    valuesInline:
+      harness: local-harness
+      model:
+        name: llmd-vllm-config

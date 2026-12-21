@@ -1080,10 +1080,10 @@ spec:
               "editorMode": "code",
               "format": "table",
               "rawQuery": true,
-              "rawSql": "SELECT e.finished_at, e.agent, e.eval_case,\n       coalesce(e.failed_stage, '-') AS failed_stage, e.evaluation_status,\n       (SELECT string_agg(m ->> 'name', ', ') FROM jsonb_array_elements(e.evaluation_metrics) m\n         WHERE m ->> 'status' <> 'PASSED') AS failing_metrics,\n       e.experiment_arm, e.trial, left(e.agent_revision, 12) AS revision, e.trace_id\nFROM agent_learning.executions e\nWHERE $__timeFilter(e.finished_at) AND e.agent IN (${agent:sqlstring}) AND e.evaluation_status <> 'passed'\nORDER BY e.finished_at DESC\nLIMIT 50"
+              "rawSql": "SELECT e.finished_at, e.agent, e.eval_case,\n       coalesce(e.failed_stage, '-') AS failed_stage, e.evaluation_status,\n       (SELECT string_agg(m ->> 'name', ', ') FROM jsonb_array_elements(e.evaluation_metrics) m\n         WHERE m ->> 'status' <> 'PASSED') AS failing_metrics,\n       e.experiment_arm, e.trial, left(e.agent_revision, 12) AS revision,\n       CASE WHEN e.finished_at > now() - interval '24 hours'\n            THEN e.trace_id END AS trace_id\nFROM agent_learning.executions e\nWHERE $__timeFilter(e.finished_at) AND e.agent IN (${agent:sqlstring}) AND e.evaluation_status <> 'passed'\nORDER BY e.finished_at DESC\nLIMIT 50"
             }
           ],
-          "description": "trace_id opens the run in Tempo.",
+          "description": "trace_id opens the run in Tempo. Tempo and Loki retain 24h, so the column is blank for older runs rather than linking to a trace that is gone.",
           "fieldConfig": {
             "defaults": {},
             "overrides": [
@@ -1143,6 +1143,87 @@ spec:
             "showHeader": true,
             "cellHeight": "sm"
           }
+        },
+        {
+          "id": 16,
+          "type": "row",
+          "title": "Traces and logs (last 24h)",
+          "collapsed": false,
+          "gridPos": {
+            "x": 0,
+            "y": 48,
+            "w": 24,
+            "h": 1
+          }
+        },
+        {
+          "id": 17,
+          "type": "traces",
+          "title": "Agent invocation traces",
+          "description": "invoke_agent spans for the selected agents; service.name matches the agent column. Tempo retains 24h, so this row is pinned to 24h regardless of the dashboard range. Open a trace to follow it into Loki.",
+          "datasource": {
+            "type": "tempo",
+            "uid": "tempo"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 49,
+            "w": 24,
+            "h": 10
+          },
+          "timeFrom": "24h",
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "tempo",
+                "uid": "tempo"
+              },
+              "queryType": "traceql",
+              "tableType": "traces",
+              "limit": 20,
+              "query": "{ resource.service.name =~ \"${agent:regex}\" && name =~ \"invoke_agent.*\" }"
+            }
+          ]
+        },
+        {
+          "id": 18,
+          "type": "logs",
+          "title": "Agent runtime logs",
+          "description": "OTLP logs whose service_name matches the selected agents. Loki retains 24h; pinned to 24h. Worker stdout is not in this stream.",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "gridPos": {
+            "x": 0,
+            "y": 59,
+            "w": 24,
+            "h": 10
+          },
+          "timeFrom": "24h",
+          "options": {
+            "dedupStrategy": "none",
+            "enableLogDetails": true,
+            "prettifyLogMessage": false,
+            "showCommonLabels": false,
+            "showLabels": true,
+            "showTime": true,
+            "sortOrder": "Descending",
+            "wrapLogMessage": true
+          },
+          "targets": [
+            {
+              "refId": "A",
+              "datasource": {
+                "type": "loki",
+                "uid": "loki"
+              },
+              "editorMode": "code",
+              "queryType": "range",
+              "expr": "{service_name=~\"${agent:regex}\"}"
+            }
+          ]
         }
       ]
     }

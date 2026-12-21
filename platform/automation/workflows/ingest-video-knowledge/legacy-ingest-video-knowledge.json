@@ -1,0 +1,694 @@
+{
+  "id": "eHfIoZ7m2Leu3T98",
+  "name": "legacy-ingest-video-knowledge",
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "meta": {
+    "description": "Recovered legacy YouTube playlist -> knowledge-base ingest pipeline. Kept over 'Ingest Video Knowledge v2' for two reasons: the /exists dedupe step keeps repeat runs cheap, and Build Knowledge Markdown emits the exact markdown document that kb-ingest (kb-retrieval:0.4.0) embeds into Qdrant - its '## [hh:mm:ss]' headings are the chunk boundaries that produce timestamped citations. youtube-transcript runs with no proxy (the youtube-transcript-proxy secret does not exist and the envFrom ref is optional), so it calls YouTube from the node's public IP and a burst earns a 429. Transcript fetches are therefore serialized: Loop Over Items (batchSize 1) wraps the needs-ingest branch and every terminal in the loop body returns through Pace Between Videos. Tune Config.fetchDelaySeconds, not the Wait node. The authorization header on Ingest to Knowledge Base is REDACTED in this file; the live value is set in n8n. Workflow is intentionally inactive."
+  },
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -2704,
+        176
+      ],
+      "id": "6cf6e702-b1a9-4723-9499-bc72ab473f00",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "pl-id-0001",
+              "name": "playlistId",
+              "value": "PLBtmysexyEUk",
+              "type": "string"
+            },
+            {
+              "id": "fetch-delay-0001",
+              "name": "fetchDelaySeconds",
+              "value": 15,
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        -2480,
+        80
+      ],
+      "id": "2e0a6220-7201-4aa9-be4e-f821423b8b22",
+      "name": "Config"
+    },
+    {
+      "parameters": {
+        "resource": "playlistItem",
+        "operation": "getAll",
+        "playlistId": "={{ $json.playlistId }}",
+        "limit": 50,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        -2256,
+        80
+      ],
+      "id": "2df68078-5dcc-4919-9b56-2630e601cd34",
+      "name": "Get Playlist Videos",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "o6ugYKTRgZmteS6F",
+          "name": "YouTube account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const out = [];\n\nfor (const item of $input.all()) {\n  const j = item.json || {};\n  const sn = j.snippet || {};\n  const cd = j.contentDetails || {};\n\n  const videoId = cd.videoId || (sn.resourceId && sn.resourceId.videoId) || '';\n  const title = String(sn.title || '').trim();\n\n  if (!videoId) continue;\n\n  if (!title || title === 'Private video' || title === 'Deleted video') continue;\n\n  out.push({\n    json: {\n      videoId,\n      title,\n      channel: String(sn.videoOwnerChannelTitle || sn.channelTitle || '').trim(),\n      publishedAt: cd.videoPublishedAt || sn.publishedAt || '',\n      videoUrl: 'https://www.youtube.com/watch?v=' + videoId,\n      path: 'tree/youtube/' + videoId + '.md',\n    },\n  });\n}\n\nreturn out[0];\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2048,
+        80
+      ],
+      "id": "bc6d38dd-f70f-4788-a6ee-540e7fdbd000",
+      "name": "Normalize Playlist Items"
+    },
+    {
+      "parameters": {
+        "url": "http://kb-ingest.ai.svc.cluster.local:3000/exists",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "path",
+              "value": "={{ $json.path }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 30000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -1824,
+        80
+      ],
+      "id": "239d5af6-3659-4f10-99c2-d084329ec201",
+      "name": "Already Ingested?",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "needs-ingest",
+              "leftValue": "={{ !($json.statusCode === 200 && $json.body && $json.body.exists === true) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1648,
+        80
+      ],
+      "id": "a61b154e-3ec4-4629-834c-32298ed09806",
+      "name": "Needs Ingest?"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -1648,
+        320
+      ],
+      "id": "fd82dead-2e18-4edd-942a-bd3cd8bdf9f2",
+      "name": "Skip: Already Ingested"
+    },
+    {
+      "parameters": {
+        "url": "http://youtube-transcript.ai.svc.cluster.local:3000/transcript",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "video_id",
+              "value": "={{ $('Normalize Playlist Items').item.json.videoId }}"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          },
+          "timeout": 120000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -1232,
+        80
+      ],
+      "id": "cb7c81c5-02b1-4f23-a351-756ad94519a2",
+      "name": "Fetch Transcript",
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "tc-nocaptions",
+              "leftValue": "={{ $json.statusCode === 200 && !!$json.body && $json.body.available === false }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -784,
+        240
+      ],
+      "id": "a28ca57f-4d4f-420a-a187-93c42cffdecd",
+      "name": "No Captions?"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const SECTION_SECONDS = 240;\nconst PARAGRAPH_CHARS = 700;\n\nconst res = ($json && $json.body) || {};\nconst segments = Array.isArray(res.segments) ? res.segments : [];\n\nlet pl = {};\ntry {\n  pl = $('Normalize Playlist Items').item.json || {};\n} catch (e) {\n  pl = {};\n}\n\nconst videoId = res.video_id || pl.videoId || '';\nif (!videoId) throw new Error('Transcript response carried no video_id');\nif (segments.length === 0) throw new Error('Transcript for ' + videoId + ' had no segments');\n\nconst title = String(res.title || pl.title || videoId).trim();\nconst channel = String(res.uploader || pl.channel || 'unknown').trim();\nconst sourceUrl = 'https://www.youtube.com/watch?v=' + videoId;\nconst path = pl.path || 'tree/youtube/' + videoId + '.md';\n\nconst slugify = (value, max) =>\n  String(value)\n    .toLowerCase()\n    .normalize('NFKD')\n    .replace(/[̀-ͯ]/g, '')\n    .replace(/[^a-z0-9]+/g, '-')\n    .replace(/^-+|-+$/g, '')\n    .slice(0, max)\n    .replace(/-+$/g, '');\n\nlet publishedAt = '';\nconst uploadDate = String(res.upload_date || '');\nif (/^\\d{8}$/.test(uploadDate)) {\n  publishedAt = uploadDate.slice(0, 4) + '-' + uploadDate.slice(4, 6) + '-' + uploadDate.slice(6, 8);\n} else if (pl.publishedAt) {\n  publishedAt = String(pl.publishedAt).slice(0, 10);\n}\n\nconst hhmmss = (sec) => {\n  const t = Math.max(0, Math.floor(Number(sec) || 0));\n  const pad = (n) => String(n).padStart(2, '0');\n  return pad(Math.floor(t / 3600)) + ':' + pad(Math.floor((t % 3600) / 60)) + ':' + pad(t % 60);\n};\n\n// Synthetic headings: the downstream chunker splits on them, so a transcript without headings becomes one unsplittable section.\nconst sections = [];\nlet current = null;\nlet nextBoundary = 0;\n\nfor (const seg of segments) {\n  const text = String((seg && seg.text) || '').replace(/\\s+/g, ' ').trim();\n  if (!text) continue;\n\n  const start = Number(seg && seg.start) || 0;\n  if (current === null || start >= nextBoundary) {\n    current = { start, parts: [] };\n    sections.push(current);\n    nextBoundary = start + SECTION_SECONDS;\n  }\n  current.parts.push(text);\n}\n\nif (sections.length === 0) throw new Error('Transcript for ' + videoId + ' was all empty segments');\n\nconst toParagraphs = (parts) => {\n  const paragraphs = [];\n  let buf = '';\n  for (const part of parts) {\n    buf = buf ? buf + ' ' + part : part;\n    if (buf.length >= PARAGRAPH_CHARS) {\n      paragraphs.push(buf);\n      buf = '';\n    }\n  }\n  if (buf) paragraphs.push(buf);\n  return paragraphs;\n};\n\nconst yq = (value) => '\"' + String(value).replace(/\\\\/g, '\\\\\\\\').replace(/\"/g, '\\\\\"') + '\"';\n\nconst tags = ['youtube', 'transcript'];\nconst channelTag = slugify(channel, 40);\nif (channelTag && !tags.includes(channelTag)) tags.push(channelTag);\n\nconst frontmatter = [\n  '---',\n  'title: ' + yq(title),\n  'source_url: ' + yq(sourceUrl),\n  'source_type: youtube',\n  'channel: ' + yq(channel),\n  'published_at: ' + yq(publishedAt),\n  'tags: [' + tags.map(yq).join(', ') + ']',\n  'captions_source: unknown',\n  'video_id: ' + yq(videoId),\n  'duration_seconds: ' + Math.max(0, Math.floor(Number(res.duration) || 0)),\n  '---',\n].join('\\n');\n\nconst body = sections\n  .map((s) => '## [' + hhmmss(s.start) + ']\\n\\n' + toParagraphs(s.parts).join('\\n\\n'))\n  .join('\\n\\n');\n\nconst markdown = frontmatter + '\\n\\n# ' + title + '\\n\\n' + body + '\\n';\n\nconst payload = {\n  path,\n  markdown,\n  source_type: 'youtube',\n  source_url: sourceUrl,\n};\n\nreturn {\n  json: {\n    ...payload,\n    video_id: videoId,\n    title,\n    section_count: sections.length,\n    ingestBody: JSON.stringify(payload),\n  },\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -784,
+        -48
+      ],
+      "id": "e0a5ff13-4d73-4c9b-a110-d3d6a7c963b9",
+      "name": "Build Knowledge Markdown",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        176
+      ],
+      "id": "c931fbb8-bc21-433e-8230-da851e3154a3",
+      "name": "Skip: No Captions"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -560,
+        352
+      ],
+      "id": "f2bf2b3f-f26a-431d-b9ce-ce535f922252",
+      "name": "Transcript Failed (Review)"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://kb-ingest.ai.svc.cluster.local:3000/ingest",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "authorization",
+              "value": "=Bearer {{ $env.KB_INGEST_TOKEN }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.ingestBody }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          },
+          "timeout": 300000
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        -560,
+        -48
+      ],
+      "id": "fc2b94b3-4e10-4b5c-be9d-966c9bc4770f",
+      "name": "Ingest to Knowledge Base",
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ing-status",
+              "leftValue": "={{ $json.statusCode || 0 }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -336,
+        -48
+      ],
+      "id": "6617a60d-9e1f-45cf-bd30-7323dff02077",
+      "name": "Ingested?"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        -144
+      ],
+      "id": "a485ed76-0955-45f0-b657-b69df510e2b1",
+      "name": "Ingested"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        32
+      ],
+      "id": "9e22f09e-74d5-4069-a780-427bcbdf8338",
+      "name": "Ingest Failed (Review)"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -2704,
+        -32
+      ],
+      "id": "1b1d7d06-67c6-49bc-aee2-92b2fc7e28fe",
+      "name": "Daily Trigger",
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "batchSize": 1,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1456,
+        80
+      ],
+      "id": "7a1c0f28-5d3e-4a60-9c41-3b0e1f7a9c01",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "amount": "={{ $('Config').first().json.fetchDelaySeconds }}",
+        "unit": "seconds"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        160,
+        112
+      ],
+      "id": "7a1c0f28-5d3e-4a60-9c41-3b0e1f7a9c02",
+      "name": "Pace Between Videos",
+      "webhookId": "c0b4f9d2-7e52-4a18-9d6b-2f8e5a1c7b40"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "tc-available",
+              "leftValue": "={{ $json.statusCode === 200 && !!$json.body && $json.body.available === true && Array.isArray($json.body.segments) && $json.body.segments.length >= 1 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": false,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1008,
+        80
+      ],
+      "id": "66a900ce-3834-44ee-b11b-d7f1f07e69c9",
+      "name": "Transcript Available?"
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Config": {
+      "main": [
+        [
+          {
+            "node": "Get Playlist Videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Playlist Videos": {
+      "main": [
+        [
+          {
+            "node": "Normalize Playlist Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize Playlist Items": {
+      "main": [
+        [
+          {
+            "node": "Already Ingested?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Already Ingested?": {
+      "main": [
+        [
+          {
+            "node": "Needs Ingest?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs Ingest?": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Skip: Already Ingested",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Transcript": {
+      "main": [
+        [
+          {
+            "node": "Transcript Available?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No Captions?": {
+      "main": [
+        [
+          {
+            "node": "Skip: No Captions",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Transcript Failed (Review)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Knowledge Markdown": {
+      "main": [
+        [
+          {
+            "node": "Ingest to Knowledge Base",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ingest to Knowledge Base": {
+      "main": [
+        [
+          {
+            "node": "Ingested?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ingested?": {
+      "main": [
+        [
+          {
+            "node": "Ingested",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Ingest Failed (Review)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily Trigger": {
+      "main": [
+        [
+          {
+            "node": "Config",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Fetch Transcript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcript Available?": {
+      "main": [
+        [
+          {
+            "node": "Build Knowledge Markdown",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Captions?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ingested": {
+      "main": [
+        [
+          {
+            "node": "Pace Between Videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ingest Failed (Review)": {
+      "main": [
+        [
+          {
+            "node": "Pace Between Videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip: No Captions": {
+      "main": [
+        [
+          {
+            "node": "Pace Between Videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transcript Failed (Review)": {
+      "main": [
+        [
+          {
+            "node": "Pace Between Videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pace Between Videos": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
