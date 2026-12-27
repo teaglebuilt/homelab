@@ -116,6 +116,13 @@ tasks:
         vars: { CLUSTER: '{{.CLUSTER}}' }
       - |-
         kustomize build {{.KUSTOMIZE_FLAGS}} kubernetes/overlays/{{.CLUSTER}} | KUBECONFIG='{{.KUBECONFIG_FILE}}' kubectl apply -f -
+      # Without this a fresh cluster waits up to 30 min for the CronJob tick
+      # before kagent has an MCP token. No-op where the CronJob is absent.
+      - |-
+        if KUBECONFIG='{{.KUBECONFIG_FILE}}' kubectl -n ai get cronjob n8n-mcp-token >/dev/null 2>&1; then
+          KUBECONFIG='{{.KUBECONFIG_FILE}}' kubectl -n ai create job \
+            --from=cronjob/n8n-mcp-token "n8n-mcp-token-deploy-$(date +%s)" || true
+        fi
 
   destroy:
     dir: ai
