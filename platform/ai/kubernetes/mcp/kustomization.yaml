@@ -9,5 +9,6 @@ resources:
   - kagent-controller.yaml
   - grafana-mcp.yaml
   - n8n.yaml
+  - n8n-mcp-token-rbac.yaml
 generators:
   - secrets-generator.yaml

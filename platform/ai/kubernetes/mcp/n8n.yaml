@@ -14,5 +14,4 @@ spec:
       valueFrom:
         type: Secret
         name: n8n-mcp-token
-        namespace: automation
         key: token
