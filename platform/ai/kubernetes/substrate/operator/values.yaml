@@ -15,6 +15,11 @@ credentialProvider:
         - automation
         - research
         - observability
+    # Lets research actors resolve the shared ModelConfig Secret in ai.
+    - atespace: research
+      allowedNamespaces:
+        - research
+        - ai
 
 ateApi:
   authorization:

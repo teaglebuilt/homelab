@@ -16,6 +16,8 @@ metadata:
   labels:
     app.kubernetes.io/name: research-default
     app.kubernetes.io/part-of: search-agent
+    kagent.dev/worker-pool-name: research-default
+    kagent.dev/worker-pool-namespace: research
 spec:
   replicas: 1
   workerImage: ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.0.0
@@ -31,4 +33,4 @@ spec:
         memory: 512Mi
       limits:
         cpu: "4"
-        memory: 6Gi
+        memory: 8Gi

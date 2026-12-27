@@ -10,7 +10,7 @@ fi
 : "${KUBECONFIG:?KUBECONFIG or KUBECONFIG_FILE required}"
 
 agent="${AGENT:?AGENT required}"
-ns="${AI_NAMESPACE:-ai}"
+ns="${NAMESPACE:-ai}"
 tail_n="${TAIL:-200}"
 
 echo "=== Agent ${agent} conditions ==="

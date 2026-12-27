@@ -15,7 +15,7 @@ tasks:
     vars:
       CLUSTER: '{{.CLUSTER | default "mlops"}}'
       KUBECONFIG_FILE: '{{.ROOT_DIR}}/kubernetes/generated/{{.CLUSTER}}/kubeconfig'
-      AI_NAMESPACE: '{{.AI_NAMESPACE | default "ai"}}'
+      NAMESPACE: '{{.NAMESPACE | default "ai"}}'
       TAIL: '{{.TAIL | default "200"}}'
     preconditions:
       - sh: test -f '{{.KUBECONFIG_FILE}}'
@@ -24,7 +24,7 @@ tasks:
       - |
         KUBECONFIG_FILE='{{.KUBECONFIG_FILE}}' \
         AGENT='{{.AGENT}}' \
-        AI_NAMESPACE='{{.AI_NAMESPACE}}' \
+        NAMESPACE='{{.NAMESPACE}}' \
         TAIL='{{.TAIL}}' \
         '{{.TASKFILE_DIR}}/debug-agent.sh'
 

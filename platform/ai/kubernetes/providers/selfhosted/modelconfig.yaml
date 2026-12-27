@@ -9,6 +9,15 @@ metadata:
     ai.homelab/paid: "false"
     ai.homelab/route: local
 spec:
+  allowedNamespaces:
+    from: Selector
+    selector:
+      matchExpressions:
+        - key: kubernetes.io/metadata.name
+          operator: In
+          values:
+            - ai
+            - research
   apiKeySecret: llmd-dummy-api-key
   apiKeySecretKey: api-key
   model: vllm-selfhosted
