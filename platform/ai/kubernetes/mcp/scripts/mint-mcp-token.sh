@@ -3,6 +3,10 @@
 # Runs on mlops. n8n is reached through the ClusterMesh Service n8n-mesh.
 # A later GET is redacted. This script never calls rotate unless
 # N8N_MCP_ROTATE=true (manual task only).
+#
+# n8n returns the full key exactly once, so a copy is mirrored to SSM
+# (SecureString). If the Secret is lost or holds a token n8n rejects, the
+# SSM copy is validated and restored instead of demanding a rotate.
 set -u
 
 url="${N8N_URL:-http://n8n-mesh.automation.svc.cluster.local:5678}"
@@ -97,6 +101,61 @@ fetch_key() {
   printf '%s' "$body"
 }
 
+ssm_param="${MCP_TOKEN_SSM_PARAM:-/homelab/n8n/mcp-token}"
+
+ssm_ready() {
+  [ -n "${AWS_ACCESS_KEY_ID:-}" ] || return 1
+  [ -n "${AWS_SECRET_ACCESS_KEY:-}" ] || return 1
+  command -v aws >/dev/null 2>&1
+}
+
+ssm_get() {
+  ssm_ready || return 1
+  aws ssm get-parameter --name "$ssm_param" --with-decryption \
+    --query 'Parameter.Value' --output text 2>/dev/null
+}
+
+# Standard parameters keep only 100 versions, so never write an identical value.
+ssm_put() {
+  ssm_ready || return 1
+  [ "$(ssm_get)" = "$1" ] && return 0
+  f=$(mktemp) || return 1
+  printf '%s' "$1" >"$f"
+  aws ssm put-parameter --name "$ssm_param" --type SecureString --overwrite \
+    --value "file://$f" >/dev/null 2>&1
+  rc=$?
+  rm -f "$f"
+  return $rc
+}
+
+mirror_key() {
+  if ssm_ready; then
+    if ssm_put "$1"; then
+      echo "mirrored the MCP token to ${ssm_param}"
+    else
+      echo "WARNING: could not mirror the MCP token to ${ssm_param}"
+    fi
+  else
+    echo "WARNING: no AWS credentials; ${ssm_param} not updated"
+  fi
+}
+
+strip_bearer() {
+  printf '%s' "$1" | sed 's/^[Bb]earer[[:space:]]*//'
+}
+
+# Bare token in, MCP HTTP status out. 401 rejected, 403 MCP disabled instance-wide.
+probe_token() {
+  curl -s -o /dev/null -w '%{http_code}' \
+    -H "Authorization: Bearer $1" -H 'content-type: application/json' \
+    -H 'accept: application/json, text/event-stream' \
+    --data-raw '{}' "$url/mcp-server/http" || printf '000'
+}
+
+mcp_disabled() {
+  fail "n8n refused MCP: access is disabled instance-wide. Set N8N_MCP_MANAGED_BY_ENV=true and N8N_MCP_ACCESS_ENABLED=true on the n8n deployment (mcp.access.enabled in the n8n settings table)."
+}
+
 if [ "${N8N_MCP_ROTATE:-}" = "true" ]; then
   echo "rotating MCP key"
   raw=$(fetch_key /rest/mcp/api-key/rotate POST)
@@ -128,6 +187,7 @@ if [ "${N8N_MCP_ROTATE:-}" = "true" ]; then
   esac
   store_key || fail "rotated the MCP key but writing ${ns}/${secret} failed"
   echo "stored a rotated MCP token in ${ns}/${secret}"
+  mirror_key "$key"
   exit 0
 fi
 
@@ -135,29 +195,50 @@ case "$key" in
   *\**)
     code=$(curl -s -o /tmp/existing.json -w '%{http_code}' --cacert "$ca" \
       -H "$auth" "$api/api/v1/namespaces/${ns}/secrets/${secret}") || fail "reading ${ns}/${secret} failed"
-    if [ "$code" = "404" ]; then
-      fail "n8n already has an MCP key and ${ns}/${secret} is missing. Run task platform:ai:n8n:mcp-token:rotate"
-    fi
-    if [ "$code" != "200" ]; then
-      fail "reading ${ns}/${secret} failed (HTTP ${code})"
-    fi
-    b64=$(sed -n 's/.*"token"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' /tmp/existing.json)
-    [ -n "$b64" ] || fail "${ns}/${secret} has no token. Run task platform:ai:n8n:mcp-token:rotate"
-    stored=$(printf '%s' "$b64" | base64 -d 2>/dev/null || true)
-    probe=$(curl -s -o /dev/null -w '%{http_code}' \
-      -H "Authorization: ${stored}" -H 'content-type: application/json' \
-      -H 'accept: application/json, text/event-stream' \
-      --data-raw '{}' "$url/mcp-server/http") || probe="000"
-    case "$probe" in
-      401)
-        fail "stored MCP token was rejected. Run task platform:ai:n8n:mcp-token:rotate" ;;
-      403)
-        fail "n8n refused MCP: access is disabled instance-wide. Set N8N_MCP_MANAGED_BY_ENV=true and N8N_MCP_ACCESS_ENABLED=true on the n8n deployment (mcp.access.enabled in the n8n settings table)." ;;
+    case "$code" in
+      200|404) ;;
+      *) fail "reading ${ns}/${secret} failed (HTTP ${code})" ;;
     esac
-    echo "MCP key already exists; leaving ${ns}/${secret} unchanged"
+
+    stored=""
+    if [ "$code" = "200" ]; then
+      b64=$(sed -n 's/.*"token"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' /tmp/existing.json)
+      if [ -n "$b64" ]; then
+        stored=$(strip_bearer "$(printf '%s' "$b64" | base64 -d 2>/dev/null || true)")
+      fi
+    fi
+
+    if [ -n "$stored" ]; then
+      case "$(probe_token "$stored")" in
+        403) mcp_disabled ;;
+        401) echo "${ns}/${secret} holds a token n8n rejects; trying ${ssm_param}" ;;
+        *)
+          echo "MCP key already exists; leaving ${ns}/${secret} unchanged"
+          mirror_key "$stored"
+          exit 0
+          ;;
+      esac
+    else
+      echo "${ns}/${secret} has no usable token; trying ${ssm_param}"
+    fi
+
+    recovered=$(strip_bearer "$(ssm_get || true)")
+    case "$recovered" in
+      ""|None) fail "n8n already has an MCP key, ${ns}/${secret} is unusable and ${ssm_param} holds nothing. Run task platform:ai:n8n:mcp-token:rotate" ;;
+    esac
+
+    case "$(probe_token "$recovered")" in
+      403) mcp_disabled ;;
+      401) fail "both ${ns}/${secret} and ${ssm_param} hold tokens n8n rejects. Run task platform:ai:n8n:mcp-token:rotate" ;;
+    esac
+
+    key="$recovered"
+    store_key || fail "recovered the MCP token from ${ssm_param} but writing ${ns}/${secret} failed"
+    echo "recovered the MCP token from ${ssm_param} into ${ns}/${secret}"
     exit 0
     ;;
 esac
 
 store_key || fail "n8n issued a new MCP key but writing ${ns}/${secret} failed. Run task platform:ai:n8n:mcp-token:rotate"
 echo "stored a new MCP token in ${ns}/${secret}"
+mirror_key "$key"

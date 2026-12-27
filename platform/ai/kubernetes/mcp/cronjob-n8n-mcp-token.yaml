@@ -14,7 +14,7 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 2
-      activeDeadlineSeconds: 360
+      activeDeadlineSeconds: 600
       ttlSecondsAfterFinished: 86400
       template:
         spec:
@@ -22,7 +22,9 @@ spec:
           serviceAccountName: n8n-mcp-token-writer
           containers:
             - name: mint
-              image: curlimages/curl:8.10.1
+              # AL2023 base. The 2.27.x/amzn.2 images link curl against
+              # OpenSSL 1.0.2 (max TLS 1.2) and cannot reach the Talos API server.
+              image: public.ecr.aws/aws-cli/aws-cli:2.44.8
               imagePullPolicy: IfNotPresent
               command: ["/bin/sh", "/scripts/mint-mcp-token.sh"]
               env:
@@ -40,6 +42,24 @@ spec:
                       name: n8n-owner
                       key: N8N_OWNER_PASSWORD
                       optional: true
+                - name: HOME
+                  value: /tmp
+                - name: MCP_TOKEN_SSM_PARAM
+                  value: /homelab/n8n/mcp-token
+                - name: AWS_DEFAULT_REGION
+                  value: us-east-1
+                - name: AWS_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: aws-credentials
+                      key: aws_access_key_id
+                      optional: true
+                - name: AWS_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: aws-credentials
+                      key: aws_secret_access_key
+                      optional: true
               volumeMounts:
                 - name: scripts
                   mountPath: /scripts
@@ -54,11 +74,10 @@ spec:
                   type: RuntimeDefault
               resources:
                 requests:
-                  cpu: 25m
-                  memory: 32Mi
+                  cpu: 100m
+                  memory: 192Mi
                 limits:
-                  cpu: 200m
-                  memory: 64Mi
+                  memory: 512Mi
           volumes:
             - name: scripts
               configMap:
