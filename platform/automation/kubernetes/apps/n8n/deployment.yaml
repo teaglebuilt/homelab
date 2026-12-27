@@ -50,17 +50,17 @@ spec:
             - name: WORKFLOWS_S3_BUCKET
               valueFrom:
                 secretKeyRef:
-                  name: aws-credentials
-                  key: aws_homelab_remote_state_backup
+                  name: n8n-s3-aws
+                  key: bucket
             - name: AWS_ACCESS_KEY_ID
               valueFrom:
                 secretKeyRef:
-                  name: aws-credentials
+                  name: n8n-s3-aws
                   key: aws_access_key_id
             - name: AWS_SECRET_ACCESS_KEY
               valueFrom:
                 secretKeyRef:
-                  name: aws-credentials
+                  name: n8n-s3-aws
                   key: aws_secret_access_key
             - name: AWS_DEFAULT_REGION
               value: us-east-1
@@ -293,25 +293,6 @@ spec:
             # 2.33 reads the singular MODE var. The plural MODES var was ignored.
             - name: N8N_DEFAULT_BINARY_DATA_MODE
               value: filesystem
-            - name: N8N_EXTERNAL_STORAGE_S3_HOST
-              value: "s3.us-east-1.amazonaws.com"
-            - name: N8N_EXTERNAL_STORAGE_S3_BUCKET_NAME
-              valueFrom:
-                secretKeyRef:
-                  name: n8n-secrets
-                  key: WORKFLOWS_BUCKET_NAME
-            - name: N8N_EXTERNAL_STORAGE_S3_BUCKET_REGION
-              value: "us-east-1"
-            - name: N8N_EXTERNAL_STORAGE_S3_ACCESS_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: aws-credentials
-                  key: aws_access_key_id
-            - name: N8N_EXTERNAL_STORAGE_S3_ACCESS_SECRET
-              valueFrom:
-                secretKeyRef:
-                  name: aws-credentials
-                  key: aws_secret_access_key
           volumeMounts:
             - name: n8n-storage
               mountPath: /home/node/.n8n

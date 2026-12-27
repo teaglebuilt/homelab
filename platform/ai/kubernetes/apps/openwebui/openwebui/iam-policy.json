@@ -1,0 +1,45 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "StorageObjects",
+      "Effect": "Allow",
+      "Action": [
+        "s3:GetObject",
+        "s3:PutObject",
+        "s3:DeleteObject"
+      ],
+      "Resource": "arn:aws:s3:::teaglebuilt-homelab-remote-state/openwebui/*",
+      "Condition": {
+        "Bool": { "aws:SecureTransport": "true" },
+        "NumericGreaterThanEquals": { "s3:TlsVersion": "1.2" }
+      }
+    },
+    {
+      "Sid": "StoragePrefixList",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": "arn:aws:s3:::teaglebuilt-homelab-remote-state",
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "openwebui",
+            "openwebui/*"
+          ]
+        },
+        "Bool": { "aws:SecureTransport": "true" },
+        "NumericGreaterThanEquals": { "s3:TlsVersion": "1.2" }
+      }
+    },
+    {
+      "Sid": "BucketLocation",
+      "Effect": "Allow",
+      "Action": "s3:GetBucketLocation",
+      "Resource": "arn:aws:s3:::teaglebuilt-homelab-remote-state",
+      "Condition": {
+        "Bool": { "aws:SecureTransport": "true" },
+        "NumericGreaterThanEquals": { "s3:TlsVersion": "1.2" }
+      }
+    }
+  ]
+}

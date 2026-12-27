@@ -85,17 +85,17 @@ extraEnvVars:
   - name: S3_BUCKET_NAME
     valueFrom:
       secretKeyRef:
-        name: aws-credentials
-        key: aws_homelab_remote_state_backup
+        name: openwebui-s3-aws
+        key: bucket
   - name: S3_ACCESS_KEY_ID
     valueFrom:
       secretKeyRef:
-        name: aws-credentials
+        name: openwebui-s3-aws
         key: aws_access_key_id
   - name: S3_SECRET_ACCESS_KEY
     valueFrom:
       secretKeyRef:
-        name: aws-credentials
+        name: openwebui-s3-aws
         key: aws_secret_access_key
   - name: VECTOR_DB
     value: "qdrant"
