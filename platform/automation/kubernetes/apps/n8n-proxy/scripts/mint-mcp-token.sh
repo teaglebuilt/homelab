@@ -144,12 +144,29 @@ strip_bearer() {
   printf '%s' "$1" | sed 's/^[Bb]earer[[:space:]]*//'
 }
 
-# Bare token in, MCP HTTP status out. 401 rejected, 403 MCP disabled instance-wide.
+# Bare token in, MCP HTTP status out: 200 confirms the token works, 401 that it
+# is rejected, 403 that MCP is disabled instance-wide. Anything else means the
+# answer is unknown and the caller must not act on it.
+#
+# A real initialize handshake is required. Posting '{}' returns 400
+# "Parse error: Invalid JSON-RPC message" even with a valid token, so a
+# not-401/403 test would accept an unparsed request as proof of validity.
+mcp_init_body='{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2024-11-05","capabilities":{},"clientInfo":{"name":"mint-mcp-token","version":"1"}}}'
+
 probe_token() {
-  curl -s -o /dev/null -w '%{http_code}' \
-    -H "Authorization: Bearer $1" -H 'content-type: application/json' \
-    -H 'accept: application/json, text/event-stream' \
-    --data-raw '{}' "$url/mcp-server/http" || printf '000'
+  n=0
+  while [ "$n" -lt 3 ]; do
+    code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 10 \
+      -H "Authorization: Bearer $1" -H 'content-type: application/json' \
+      -H 'accept: application/json, text/event-stream' \
+      --data-raw "$mcp_init_body" "$url/mcp-server/http") || code=000
+    case "$code" in
+      200|401|403) printf '%s' "$code"; return 0 ;;
+    esac
+    n=$((n + 1))
+    sleep 3
+  done
+  printf '%s' "${code:-000}"
 }
 
 mcp_disabled() {
@@ -209,14 +226,16 @@ case "$key" in
     fi
 
     if [ -n "$stored" ]; then
-      case "$(probe_token "$stored")" in
-        403) mcp_disabled ;;
-        401) echo "${ns}/${secret} holds a token n8n rejects; trying ${ssm_param}" ;;
-        *)
+      verdict=$(probe_token "$stored")
+      case "$verdict" in
+        200)
           echo "MCP key already exists; leaving ${ns}/${secret} unchanged"
           mirror_key "$stored"
           exit 0
           ;;
+        403) mcp_disabled ;;
+        401) echo "${ns}/${secret} holds a token n8n rejects; trying ${ssm_param}" ;;
+        *) fail "could not verify the token in ${ns}/${secret} (HTTP ${verdict}); leaving it and ${ssm_param} untouched" ;;
       esac
     else
       echo "${ns}/${secret} has no usable token; trying ${ssm_param}"
@@ -227,9 +246,12 @@ case "$key" in
       ""|None) fail "n8n already has an MCP key, ${ns}/${secret} is unusable and ${ssm_param} holds nothing. Run task platform:ai:n8n:mcp-token:rotate" ;;
     esac
 
-    case "$(probe_token "$recovered")" in
+    verdict=$(probe_token "$recovered")
+    case "$verdict" in
+      200) ;;
       403) mcp_disabled ;;
       401) fail "both ${ns}/${secret} and ${ssm_param} hold tokens n8n rejects. Run task platform:ai:n8n:mcp-token:rotate" ;;
+      *) fail "could not verify the ${ssm_param} copy (HTTP ${verdict}); refusing to write an unverified token to ${ns}/${secret}" ;;
     esac
 
     key="$recovered"

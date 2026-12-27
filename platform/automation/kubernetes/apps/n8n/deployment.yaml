@@ -288,8 +288,6 @@ spec:
               value: "2147483648"
             - name: N8N_COMPRESSION_NODE_MAX_ZIP_ENTRIES
               value: "5000"
-            - name: N8N_BLOCK_ENV_ACCESS_IN_NODE
-              value: "false"
             - name: N8N_GIT_NODE_DISABLE_BARE_REPOS
               value: "true"
             # 2.33 reads the singular MODE var. The plural MODES var was ignored.
