@@ -1,0 +1,25 @@
+apiVersion: ENC[AES256_GCM,data:fY0=,iv:CbvHTwuheGR1nyezg17XARTxBoNZKaus0Dp2LkxVC9Y=,tag:NH0f3VPKMJo+4dYTntaOpA==,type:str]
+kind: ENC[AES256_GCM,data:P2SuaBfX,iv:nvKSiNIRopINZbgLt7+QeqOa7bh4q5Yh8xY2Tn6SwUY=,tag:7ie/UPZUCoB45gM8mJ1Uvg==,type:str]
+metadata:
+    name: ENC[AES256_GCM,data:XypuyakJ17LZYA==,iv:Df0SL8RsmXrs9qp6y/h3yQik88gFSOd/ZMD5xD0Uaeg=,tag:d5/slWzOCCrz2AMsus8dDQ==,type:str]
+    namespace: ENC[AES256_GCM,data:tQ+2cO01dao3Fw==,iv:bwn/BlPGKrx3XdCOMIxZFtxifqcmWFMQ/uFl74dFaTM=,tag:0C8qE8sRAJldWHC30Kaxmg==,type:str]
+type: ENC[AES256_GCM,data:m3feGIYt,iv:l2v72bd5pSubmbX5zcLGXJnNqgDsO2EqIutOMZ3jCm4=,tag:D8Lk/0fqv6XK9hSkfFDF0Q==,type:str]
+stringData:
+    aws_access_key_id: ENC[AES256_GCM,data:cv2ZFCbaOLneLl+z6iH8Am96Oxw=,iv:PwVn/BjvTHXtgWoNOF8ahBv6TxplJSZULGCUuDxF9HA=,tag:BrVSZxMd3mcgN+hGtoMgkw==,type:str]
+    aws_secret_access_key: ENC[AES256_GCM,data:MqMzssOSERlpFvpc8QzVw8uqJECiaK+BF8f0FFqq+UR8BY410kN0aw==,iv:3Z3BvmMMdhYIxVsem78M90/krim+LTyMZovBscsyPvM=,tag:xDLLiaDUSbdkHmYHRxDKqA==,type:str]
+    bucket: ENC[AES256_GCM,data:4UuzpheO3pPaDrCCdJ+cZJcLmhTPyCQkaVTNImosNyQ=,iv:/2yH/Lb5wU23RZ8Feps2aTzPEX4jXKt8L/3NBG/7+3s=,tag:bndBxVO1314uCwqxxl4G0w==,type:str]
+sops:
+    kms:
+        - arn: arn:aws:kms:us-east-1:626956831217:key/f22ea8b8-ec28-4d80-988e-7372419dbc28
+          created_at: "2026-12-27T21:59:00Z"
+          enc: AQICAHgf2Bz/yC/N+d80dqtXyzpCypiaZx1Lgwl8YcJR1TYnOAGs9aeRs3fsSgp5/8a5UlRQAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMu6emElfTlnEYAk2qAgEQgDtbuvSr4qwDjJL9rlx9pXwxVHwkDp+uM5WsAb4/I20sGJnuv6/z4GXFssBwsryLtAk2sARPprTDIRyZsw==
+          aws_profile: ""
+    gcp_kms: []
+    azure_kv: []
+    hc_vault: []
+    age: []
+    lastmodified: "2026-12-27T21:59:01Z"
+    mac: ENC[AES256_GCM,data:ldZo8q9nm273dpPRVJSo5pcgrsZp860eUX9PmYBFrGjKohyMWBL7NGitNtAQ3oBaL9fiUz46sQAxsPnGR9edAdVrxlTscWPrfuP1DS7jDyw6VSEIIWyIDYXbB+a/odTjwSGv/FUx4RhvawREzKmqI5Ob++H8VweR7S+CA+GvF2s=,iv:aQbAT7HErZZ+uExscl+6t5iFi+oBaRuEvBF5o+o/zjA=,tag:LJ4Xcz2ROy75hVkvSMD9xg==,type:str]
+    pgp: []
+    encrypted_regex: ^(data|stringData|apiVersion|metadata|kind|type)$
+    version: 3.8.1

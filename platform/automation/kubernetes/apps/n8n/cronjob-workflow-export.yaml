@@ -113,17 +113,17 @@ spec:
                 - name: WORKFLOWS_S3_BUCKET
                   valueFrom:
                     secretKeyRef:
-                      name: aws-credentials
-                      key: aws_homelab_remote_state_backup
+                      name: n8n-s3-aws
+                      key: bucket
                 - name: AWS_ACCESS_KEY_ID
                   valueFrom:
                     secretKeyRef:
-                      name: aws-credentials
+                      name: n8n-s3-aws
                       key: aws_access_key_id
                 - name: AWS_SECRET_ACCESS_KEY
                   valueFrom:
                     secretKeyRef:
-                      name: aws-credentials
+                      name: n8n-s3-aws
                       key: aws_secret_access_key
                 - name: AWS_DEFAULT_REGION
                   value: us-east-1
