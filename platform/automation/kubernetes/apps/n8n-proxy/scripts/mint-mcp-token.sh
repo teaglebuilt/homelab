@@ -10,7 +10,7 @@
 set -u
 
 url="${N8N_URL:-http://n8n-mesh.automation.svc.cluster.local:5678}"
-ns="ai"
+ns="automation"
 secret="n8n-mcp-token"
 token_file=/var/run/secrets/kubernetes.io/serviceaccount/token
 ca=/var/run/secrets/kubernetes.io/serviceaccount/ca.crt

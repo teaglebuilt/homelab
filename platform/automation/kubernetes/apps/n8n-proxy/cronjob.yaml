@@ -1,8 +1,9 @@
+---
 apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: n8n-mcp-token
-  namespace: ai
+  namespace: automation
   labels:
     app.kubernetes.io/name: n8n-mcp-token
 spec:

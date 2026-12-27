@@ -4,15 +4,11 @@ kind: Kustomization
 namespace: ai
 resources:
   - github.yaml
-  - github-organization.yaml
   - context7.yaml
   - firecrawl.yaml
   - kagent-controller.yaml
   - grafana-mcp.yaml
   - n8n.yaml
-  - n8n-mcp-proxy.yaml
-  - n8n-mcp-token-rbac.yaml
-  - cronjob-n8n-mcp-token.yaml
 generators:
   - secrets-generator.yaml
 configMapGenerator:

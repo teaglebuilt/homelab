@@ -1,15 +1,15 @@
-# CronJob n8n-mcp-token on mlops writes ai/n8n-mcp-token with this account.
+---
 apiVersion: v1
 kind: ServiceAccount
 metadata:
   name: n8n-mcp-token-writer
-  namespace: ai
+  namespace: automation
 ---
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
   name: n8n-mcp-token
-  namespace: ai
+  namespace: automation
 rules:
   - apiGroups: [""]
     resources: ["secrets"]
@@ -23,7 +23,7 @@ apiVersion: rbac.authorization.k8s.io/v1
 kind: RoleBinding
 metadata:
   name: n8n-mcp-token
-  namespace: ai
+  namespace: automation
 roleRef:
   apiGroup: rbac.authorization.k8s.io
   kind: Role
@@ -31,4 +31,4 @@ roleRef:
 subjects:
   - kind: ServiceAccount
     name: n8n-mcp-token-writer
-    namespace: ai
+    namespace: automation

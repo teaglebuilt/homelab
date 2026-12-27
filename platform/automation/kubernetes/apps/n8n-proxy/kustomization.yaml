@@ -1,0 +1,15 @@
+---
+kind: Kustomization
+namespace: automation
+resources:
+  - deployment.yaml
+  - service.yaml
+generators:
+  - secrets-generator.yaml
+configMapGenerator:
+  - name: n8n-mcp-token-scripts
+    files:
+      - scripts/mint-mcp-token.sh
+  - name: n8n-mcp-proxy-scripts
+    files:
+      - scripts/n8n-mcp-proxy.py

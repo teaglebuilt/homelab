@@ -6,3 +6,4 @@ resources:
   - ../../base
   - ../../apps/n8n/mcp
   - ../../apps/n8n/mesh-service.yaml
+  - ../../apps/n8n-proxy
