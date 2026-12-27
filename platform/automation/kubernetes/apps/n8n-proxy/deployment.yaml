@@ -1,8 +1,9 @@
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: n8n-mcp-proxy
-  namespace: ai
+  namespace: automation
   labels:
     app.kubernetes.io/name: n8n-mcp-proxy
     app.kubernetes.io/part-of: homelab
@@ -82,21 +83,3 @@ spec:
             defaultMode: 0444
         - name: tmp
           emptyDir: {}
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: n8n-mcp-proxy
-  namespace: ai
-  labels:
-    app.kubernetes.io/name: n8n-mcp-proxy
-    app.kubernetes.io/part-of: homelab
-spec:
-  type: ClusterIP
-  selector:
-    app.kubernetes.io/name: n8n-mcp-proxy
-  ports:
-    - name: http
-      port: 8080
-      targetPort: http
-      protocol: TCP

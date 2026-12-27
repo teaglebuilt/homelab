@@ -4,32 +4,11 @@ kind: Kustomization
 namespace: ai
 resources:
   - github.yaml
-  - github-organization.yaml
   - context7.yaml
   - firecrawl.yaml
   - kagent-controller.yaml
   - grafana-mcp.yaml
   - n8n.yaml
-  - n8n-mcp-proxy.yaml
   - n8n-mcp-token-rbac.yaml
-  - cronjob-n8n-mcp-token.yaml
 generators:
   - secrets-generator.yaml
-configMapGenerator:
-  - name: n8n-mcp-token-scripts
-    files:
-      - scripts/mint-mcp-token.sh
-  - name: n8n-mcp-proxy-scripts
-    files:
-      - scripts/n8n-mcp-proxy.py
-# replacements:
-#   - source:
-#       kind: Secret
-#       name: mcp-secrets
-#       fieldPath: stringData.GITHUB_PERSONAL_ACCESS_TOKEN
-#     targets:
-#       - select:
-#           kind: MCPServer
-#           name: github-mcp-server
-#         fieldPaths:
-#           - spec.deployment.env.GITHUB_PERSONAL_ACCESS_TOKEN

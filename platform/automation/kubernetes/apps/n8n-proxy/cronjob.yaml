@@ -1,8 +1,9 @@
+---
 apiVersion: batch/v1
 kind: CronJob
 metadata:
   name: n8n-mcp-token
-  namespace: ai
+  namespace: automation
   labels:
     app.kubernetes.io/name: n8n-mcp-token
 spec:
@@ -14,7 +15,7 @@ spec:
   jobTemplate:
     spec:
       backoffLimit: 2
-      activeDeadlineSeconds: 360
+      activeDeadlineSeconds: 600
       ttlSecondsAfterFinished: 86400
       template:
         spec:
@@ -22,7 +23,9 @@ spec:
           serviceAccountName: n8n-mcp-token-writer
           containers:
             - name: mint
-              image: curlimages/curl:8.10.1
+              # AL2023 base. The 2.27.x/amzn.2 images link curl against
+              # OpenSSL 1.0.2 (max TLS 1.2) and cannot reach the Talos API server.
+              image: public.ecr.aws/aws-cli/aws-cli:2.44.8
               imagePullPolicy: IfNotPresent
               command: ["/bin/sh", "/scripts/mint-mcp-token.sh"]
               env:
@@ -40,6 +43,28 @@ spec:
                       name: n8n-owner
                       key: N8N_OWNER_PASSWORD
                       optional: true
+                - name: HOME
+                  value: /tmp
+                # The RemoteMCPServer lives in ai and its valueFrom has no
+                # namespace field, so the token must be written there.
+                - name: MCP_TOKEN_NS
+                  value: ai
+                - name: MCP_TOKEN_SSM_PARAM
+                  value: /homelab/n8n/mcp-token
+                - name: AWS_DEFAULT_REGION
+                  value: us-east-1
+                # Scoped to ssm:GetParameter/PutParameter on /homelab/n8n/*
+                # only. Never the shared aws-credentials admin key.
+                - name: AWS_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: n8n-mcp-minter-aws
+                      key: aws_access_key_id
+                - name: AWS_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: n8n-mcp-minter-aws
+                      key: aws_secret_access_key
               volumeMounts:
                 - name: scripts
                   mountPath: /scripts
@@ -54,11 +79,10 @@ spec:
                   type: RuntimeDefault
               resources:
                 requests:
-                  cpu: 25m
-                  memory: 32Mi
+                  cpu: 100m
+                  memory: 192Mi
                 limits:
-                  cpu: 200m
-                  memory: 64Mi
+                  memory: 512Mi
           volumes:
             - name: scripts
               configMap:
