@@ -211,8 +211,8 @@ spec:
             httpGet:
               path: /healthz/readiness
               port: 5678
-            periodSeconds: 10
-            timeoutSeconds: 3
+            periodSeconds: 15
+            timeoutSeconds: 10
             failureThreshold: 3
           livenessProbe:
             httpGet:
@@ -230,10 +230,9 @@ spec:
             failureThreshold: 60
           resources:
             requests:
-              cpu: 150m
+              cpu: 500m
               memory: 768Mi
             limits:
-              cpu: 550m
               memory: 1536Mi
           envFrom:
             - configMapRef:
