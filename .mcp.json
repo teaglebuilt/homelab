@@ -1,5 +1,12 @@
 {
   "mcpServers": {
+    "grafana": {
+      "type": "http",
+      "url": "http://grafana-mcp.homelab.internal/mcp",
+      "headers": {
+        "Authorization": "${GRAFANA_MCP_TOKEN}"
+      }
+    },
     "homelab-agent": {
       "type": "http",
       "url": "http://${AI_GATEWAY_IP}/mcp",
@@ -19,7 +26,9 @@
     "unifi": {
       "type": "stdio",
       "command": "uvx",
-      "args": ["unifi-network-mcp"],
+      "args": [
+        "unifi-network-mcp"
+      ],
       "env": {
         "UNIFI_HOST": "${UNIFI_NETWORK_GATEWAY}",
         "UNIFI_SITE": "default",

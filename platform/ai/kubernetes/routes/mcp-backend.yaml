@@ -12,11 +12,6 @@ spec:
           services:
             matchLabels:
               agentgateway.dev/mcp-federation: "true"
-      - name: github-mcp-server
-        selector:
-          services:
-            matchLabels:
-              app: github-mcp-server
       - name: firecrawl
         static:
           host: firecrawl-mcp.automation.svc.cluster.local

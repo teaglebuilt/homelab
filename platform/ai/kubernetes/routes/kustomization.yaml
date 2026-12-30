@@ -8,4 +8,4 @@ resources:
   - controller-grpc-service.yaml
   - mcp-backend.yaml
   - mcp-route.yaml
-  - referencegrant-automation-to-mcp.yaml
+  - grants
