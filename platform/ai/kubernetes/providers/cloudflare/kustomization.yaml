@@ -9,9 +9,6 @@ resources:
   - models/gpt-oss-120b.yaml
 generators:
   - secrets-generator.yaml
-# Splices the account identifier into the backend path from the SOPS-encrypted
-# secret, so it stays out of git. Index 4 is the ACCOUNT_ID segment of
-# /client/v4/accounts/ACCOUNT_ID/ai/v1/chat/completions.
 replacements:
   - source:
       kind: Secret
