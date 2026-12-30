@@ -1,0 +1,33 @@
+---
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: llm-agent-auth
+  namespace: ai
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: openrouter
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: cloudflare
+  traffic:
+    # Actor JWTs minted by Substrate (ModelConfig actorJwt, audience llm-gateway).
+    # JWKS is this cluster's idp.ate-system.svc signing key; re-read it from
+    # https://idp.ate-system.svc/openid/v1/jwks if the IdP key is ever rotated.
+    jwtAuthentication:
+      mode: Strict
+      providers:
+        - issuer: https://idp.ate-system.svc
+          audiences:
+            - llm-gateway
+          jwks:
+            inline: '{"keys":[{"kty":"EC","kid":"1","use":"sig","alg":"ES256","crv":"P-256","x":"qYo-Q8QkjPOaOLhh17VIH4o3ViWsc-bxfIjAgA4cbkE","y":"4AXZ-QN_NVc-Evwlto2HVHG6uatS2G-lzGE2sL-d7vo"}]}'
+    # Substrate actors from this cluster's kagent atespaces only (ai, research),
+    # per the k8s-credential-provider namespace policy in ate-system.
+    authorization:
+      action: Allow
+      policy:
+        matchExpressions:
+          - 'jwt.sub.startsWith("actor/ai/") || jwt.sub.startsWith("actor/research/")'

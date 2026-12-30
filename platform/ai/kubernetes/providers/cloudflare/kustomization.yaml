@@ -1,0 +1,29 @@
+---
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: ai
+resources:
+  - backend.yaml
+  - httproute.yaml
+  - policy.yaml
+  - models/gpt-oss-120b.yaml
+generators:
+  - secrets-generator.yaml
+# Splices the account identifier into the backend path from the SOPS-encrypted
+# secret, so it stays out of git. Index 4 is the ACCOUNT_ID segment of
+# /client/v4/accounts/ACCOUNT_ID/ai/v1/chat/completions.
+replacements:
+  - source:
+      kind: Secret
+      name: agentgateway-cloudflare
+      fieldPath: stringData.account_id
+    targets:
+      - select:
+          group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: cloudflare
+        fieldPaths:
+          - spec.ai.provider.path
+        options:
+          delimiter: /
+          index: 4

@@ -1,0 +1,25 @@
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: openrouter-claude-haiku
+  namespace: ai
+  labels:
+    app: openrouter
+    component: model-config
+    ai.homelab/tier: standard
+    ai.homelab/paid: "true"
+    ai.homelab/route: gateway
+spec:
+  provider: OpenAI
+  model: anthropic/claude-haiku-5.5
+  stream: true
+  openAI:
+    apiFormat: chatCompletions
+    baseUrl: http://ai-gateway.ai.svc.cluster.local/openrouter/v1
+  # Substrate mints the actor JWT and injects it at the egress gateway; the
+  # llm-agent-auth policy validates it. No provider key is held by the agent.
+  actorJwt:
+    audiences:
+      - llm-gateway
+    expirationSeconds: 900

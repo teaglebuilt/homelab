@@ -1,0 +1,24 @@
+---
+# OpenRouter picks the model per request, so cost and capability vary by call.
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: openrouter-auto
+  namespace: ai
+  labels:
+    app: openrouter
+    component: model-config
+    ai.homelab/tier: standard
+    ai.homelab/paid: "true"
+    ai.homelab/route: gateway
+spec:
+  provider: OpenAI
+  model: openrouter/auto
+  stream: true
+  openAI:
+    apiFormat: chatCompletions
+    baseUrl: http://ai-gateway.ai.svc.cluster.local/openrouter/v1
+  actorJwt:
+    audiences:
+      - llm-gateway
+    expirationSeconds: 900
