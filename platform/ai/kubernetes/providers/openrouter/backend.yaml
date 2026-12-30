@@ -1,0 +1,27 @@
+---
+# One backend for the whole provider: OpenRouter is a single OpenAI-compatible
+# endpoint and the model is selected by the request body, so adding a model is a
+# ModelConfig only. No path is set, so the upstream receives the path as
+# rewritten by the routes; route types below match on path suffix.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: openrouter
+  namespace: ai
+spec:
+  ai:
+    provider:
+      openai: {}
+      host: openrouter.ai
+      port: 443
+  policies:
+    ai:
+      routes:
+        "/v1/chat/completions": Completions
+        "/v1/rerank": Rerank
+        "/v1/models": Passthrough
+    auth:
+      secretRef:
+        name: agentgateway-openrouter
+    tls:
+      sni: openrouter.ai

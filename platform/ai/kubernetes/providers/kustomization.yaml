@@ -5,6 +5,8 @@ namespace: ai
 resources:
   - openai
   - anthropic
+  - openrouter
+  - cloudflare
   # - comfyui
   - selfhosted
   # - ollama

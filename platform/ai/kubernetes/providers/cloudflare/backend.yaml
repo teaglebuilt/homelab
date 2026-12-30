@@ -1,0 +1,24 @@
+---
+# One backend for the whole provider. Workers AI selects the model from the
+# request body, so adding a model is a ModelConfig only; its spec.model carries
+# the full "@cf/..." slug. ACCOUNT_ID is substituted by the kustomize replacement
+# in kustomization.yaml from the agentgateway-cloudflare secret, so the account
+# identifier is not committed.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayBackend
+metadata:
+  name: cloudflare
+  namespace: ai
+spec:
+  ai:
+    provider:
+      openai: {}
+      host: api.cloudflare.com
+      port: 443
+      path: /client/v4/accounts/ACCOUNT_ID/ai/v1/chat/completions
+  policies:
+    auth:
+      secretRef:
+        name: agentgateway-cloudflare
+    tls:
+      sni: api.cloudflare.com

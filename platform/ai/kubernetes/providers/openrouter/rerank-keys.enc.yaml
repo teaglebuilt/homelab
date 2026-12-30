@@ -1,0 +1,23 @@
+apiVersion: ENC[AES256_GCM,data:E1Q=,iv:r2Jf5/lhovVRliwEP9z6Xqs/RfdF5jhjYSioZ6Yn1Y8=,tag:1OYebcX7llqt/aMyAbJl4w==,type:str]
+kind: ENC[AES256_GCM,data:/4w5M9Vv,iv:HBeYbhmFT/baA2Y0CPg2b8Pn1DdAEQCENjiXc1iyu9E=,tag:gz5qbXVcGT4KH/Qpz3hEqQ==,type:str]
+metadata:
+    name: ENC[AES256_GCM,data:Joo+qATwTB8E3i1DLj/76Ywn1bqqb1Oc,iv:vgsPPw2DeBBWWPzsHLFQHmT/Od9USTVmSkvt59ohxQk=,tag:rpPmxQhLB6N5g32HlHkfHA==,type:str]
+    namespace: ENC[AES256_GCM,data:5fE=,iv:6U36iYAb1NSf2wLdzxzLkea8IfZopQK6R4cgqpoQd5A=,tag:zlX6VthURA01srQRjMny7g==,type:str]
+type: ENC[AES256_GCM,data:yutw250e,iv:Mh+n2Cwkz7kdVLxQyTD7jnU6+tI0FZmFC3r468KSaVY=,tag:/uwHdIXZ10ji5ExSGQSZ5g==,type:str]
+stringData:
+    doc2vec: ENC[AES256_GCM,data:4Hli5LsgZGQA7d44q+a77+rU+AjlU41m73cUFbGHORsHhIo4Y2vZijiZs7HKlqRs8oeX,iv:q1cdt03QYD/rFXRiaB+tGOeP2uC0cvRNiR7ubdKFBXg=,tag:qYZdSu+KUzVOdmHZeSgNVw==,type:str]
+sops:
+    kms:
+        - arn: arn:aws:kms:us-east-1:626956831217:key/f22ea8b8-ec28-4d80-988e-7372419dbc28
+          created_at: "2026-12-30T14:50:12Z"
+          enc: AQICAHgf2Bz/yC/N+d80dqtXyzpCypiaZx1Lgwl8YcJR1TYnOAHKpitKZOvFruw3Cbc6smQdAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMc3Pj831lgtj69nPPAgEQgDvTOpXKvJ47QuzX41Tsa9AKjgvYKtT0wRTtHitG51fPhszHpHO1boNr0vbWjItyE4cD/+S4ObBsenlTTA==
+          aws_profile: ""
+    gcp_kms: []
+    azure_kv: []
+    hc_vault: []
+    age: []
+    lastmodified: "2026-12-30T14:50:12Z"
+    mac: ENC[AES256_GCM,data:ThdBkWiEMSR7WE/J0m0Bgzzu36pFuMnsiq+Hkn3V6rbYln7KZyoaWfRhOvfYiMyqQZxh+Y0rDtuTWWSckMpx8gw/bfeT1Sq62CE1RM5GZj11kbc4iCmPFOQFnfszsOCkwCj8bas7lqvWuAzxzRLmxIfU3pqc3EzKOARzHJOE+Kw=,iv:JP1Fh0IYfJXZpoW2Joj1A4KhfhKJBcFzGzKojDe+qdI=,tag:4LT4asczfCZ4j2S3gw+mMw==,type:str]
+    pgp: []
+    encrypted_regex: ^(data|stringData|apiVersion|metadata|kind|type)$
+    version: 3.8.1

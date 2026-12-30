@@ -1,0 +1,24 @@
+---
+# Routes only to zero-cost models; subject to OpenRouter's free-tier rate limits.
+apiVersion: api.kagent.dev/v1alpha3
+kind: ModelConfig
+metadata:
+  name: openrouter-free
+  namespace: ai
+  labels:
+    app: openrouter
+    component: model-config
+    ai.homelab/tier: standard
+    ai.homelab/paid: "false"
+    ai.homelab/route: gateway
+spec:
+  provider: OpenAI
+  model: openrouter/free
+  stream: true
+  openAI:
+    apiFormat: chatCompletions
+    baseUrl: http://ai-gateway.ai.svc.cluster.local/openrouter/v1
+  actorJwt:
+    audiences:
+      - llm-gateway
+    expirationSeconds: 900

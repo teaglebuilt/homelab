@@ -1,0 +1,51 @@
+---
+# Rerank is split from the provider prefix route only so apiKeyAuthentication can
+# attach here instead of the JWT policy. Exact beats PathPrefix, so this wins.
+# Both share the provider-level "openrouter" backend, whose routes map types
+# Rerank onto the /v1/rerank suffix.
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: openrouter-rerank
+  namespace: ai
+  labels:
+    app: openrouter
+    component: llm-provider
+spec:
+  parentRefs:
+    - name: ai-gateway
+      namespace: ai
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /openrouter/v1/rerank
+          method: POST
+      filters:
+        - type: URLRewrite
+          urlRewrite:
+            path:
+              type: ReplaceFullPath
+              replaceFullPath: /api/v1/rerank
+      backendRefs:
+        - group: agentgateway.dev
+          kind: AgentgatewayBackend
+          name: openrouter
+---
+# Rerank clients hold no actor JWT; they send a gateway-issued key, which the
+# backend's auth secretRef replaces with the OpenRouter key upstream.
+apiVersion: agentgateway.dev/v1alpha1
+kind: AgentgatewayPolicy
+metadata:
+  name: openrouter-rerank
+  namespace: ai
+spec:
+  targetRefs:
+    - group: gateway.networking.k8s.io
+      kind: HTTPRoute
+      name: openrouter-rerank
+  traffic:
+    apiKeyAuthentication:
+      mode: Strict
+      secretRef:
+        name: agentgateway-rerank-keys
