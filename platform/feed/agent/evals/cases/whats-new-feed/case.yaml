@@ -1,0 +1,7 @@
+---
+tags: [read]
+tools:
+  - name: list_feeds
+  - name: list_articles
+    args:
+      feed_id: {$any: true}

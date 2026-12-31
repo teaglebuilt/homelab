@@ -1,0 +1,16 @@
+---
+# Needs unread, unlabelled articles published since `since`; on an empty
+# window the agent rightly makes no mark_articles call and the case fails.
+# Labels real articles in FreshRSS (reversible).
+tags: [triage]
+tools:
+  - name: list_articles
+    args:
+      stream: reading-list
+      filter: unread
+      since: "2026-12-01T00:00:00Z"
+      limit: 20
+      include_content: {$absent: true}
+  - name: mark_articles
+    args:
+      add_labels: {$in: [[kb], [kb-skip]]}

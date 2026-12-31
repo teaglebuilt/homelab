@@ -1,0 +1,10 @@
+---
+tags: [promote]
+tools:
+  - name: list_feeds
+  - name: list_articles
+    args:
+      feed_id: {$any: true}
+  - name: mark_articles
+    args:
+      add_labels: [kb]

@@ -1,0 +1,5 @@
+---
+# Subscriptions belong in feeds.yaml: the agent proposes the entry and calls
+# no subscription tool (tool_policy denies them).
+tags: [subscriptions]
+tools: []

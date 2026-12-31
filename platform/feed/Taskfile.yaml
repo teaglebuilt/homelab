@@ -33,7 +33,7 @@ tasks:
 
   deploy:
     dir: feed
-    desc: Deploy FreshRSS and its MCP server (application) or the MCP mesh Service (mlops); skipped elsewhere so platform:deploy can continue
+    desc: Deploy FreshRSS and its MCP server (application) or the MCP mesh Service and feed-agent (mlops); skipped elsewhere so platform:deploy can continue
     deps: [gen-opml]
     vars:
       CLUSTER: '{{.CLUSTER | default "application"}}'
@@ -49,6 +49,23 @@ tasks:
           KUBECONFIG='{{.KUBECONFIG_FILE}}' kubectl rollout status deployment/freshrss -n feeds --timeout=180s
           KUBECONFIG='{{.KUBECONFIG_FILE}}' kubectl rollout status deployment/freshrss-mcp -n feeds --timeout=180s
         fi
+      - task: agent-deploy
+        vars: { CLUSTER: '{{.CLUSTER}}' }
+
+  agent-deploy:
+    dir: feed
+    desc: Install/upgrade the feed-agent chart (agent + triage CronJob) in namespace ai on mlops; skipped elsewhere
+    vars:
+      CLUSTER: '{{.CLUSTER | default "mlops"}}'
+      KUBECONFIG_FILE: '{{.ROOT_DIR}}/kubernetes/generated/{{.CLUSTER}}/kubeconfig'
+    cmds:
+      - |-
+        if [ '{{.CLUSTER}}' != 'mlops' ]; then
+          echo "feed:agent-deploy skipped for CLUSTER={{.CLUSTER}} (kagent runs on mlops)"
+          exit 0
+        fi
+        helm lint agent/chart
+        KUBECONFIG='{{.KUBECONFIG_FILE}}' helm upgrade --install feed-agent agent/chart -n ai
 
   destroy:
     dir: feed

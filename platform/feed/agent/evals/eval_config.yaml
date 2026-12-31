@@ -1,6 +1,30 @@
 ---
+# Shared evaluators: platform/ai agents repo, packages/evalkit (ADR 0002).
+# Run from that repo; the relative paths assume this suite is linked to
+# agents/feed-agent there (see agent/README.md).
 evaluators:
-  - name: tool_trajectory_avg_score
-    type: builtin
+  # Subscriptions live in feeds.yaml; read state belongs to the user.
+  - name: tool_policy
+    type: code
+    path: ../../../packages/evalkit/src/evalkit/evaluators/tool_policy.py
     threshold: 1.0
-    trajectory_match_type: EXACT
+    config:
+      deny:
+        - subscribe_feed
+        - unsubscribe_feed
+        - update_feed
+        - import_opml
+        - export_opml
+        - rename_category_or_label
+        - delete_category_or_label
+        - mark_all_as_read
+  - name: tool_contract
+    type: code
+    path: ../../../packages/evalkit/src/evalkit/evaluators/tool_contract.py
+    threshold: 1.0
+    config:
+      match: in_order
+      require_args:
+        mark_articles:
+          read: {$absent: true}
+          confirm_token: {$absent: true}
