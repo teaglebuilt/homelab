@@ -25,8 +25,9 @@ FreshRSS ──label kb──▶ rss2kb CronJob (application, knowledge repo)
 | `kb-done` | Stored in the knowledge base | rss2kb |
 | `kb-failed` | Permanent failure (empty page, kb-api rejected it) | rss2kb |
 
-Starring an article also promotes it, and whole folders listed in
-`RSS2KB_CATEGORIES` (GitHub Releases, Security) are promoted without triage.
+Starring an article also promotes it, and folders listed in
+`RSS2KB_CATEGORIES` (GitHub Releases) are promoted without triage: final
+releases published in the last 72h, not moving tags or pre-releases.
 YouTube entries are handed to video2vec, which stores the transcript.
 
 ## Tools
@@ -57,7 +58,7 @@ request every 2 hours:
 
 ```json
 {"task": "triage", "since": "<now - 3h>", "limit": 40,
- "exclude_categories": ["GitHub Releases", "Security"]}
+ "exclude_categories": ["GitHub Releases"]}
 ```
 
 The agent lists unread articles in that window, drops ones that already carry a

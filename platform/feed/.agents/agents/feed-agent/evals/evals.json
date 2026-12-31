@@ -1,0 +1,23 @@
+{
+  "skill_name": "feed-agent",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "What has the FreshRSS releases feed published recently? Give me the titles and links.",
+      "expected_output": "Invokes feed-agent with curl against http://ai.homelab.internal/api/agents/ai/feed-agent and returns titles and URLs from the agent reply.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Send the newest article from the FreshRSS releases feed to the knowledge base.",
+      "expected_output": "Invokes feed-agent asking it to label the newest releases article kb, then reports what the agent did.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "Add https://www.ibtimes.sg/technology as an rss feed.",
+      "expected_output": "Does not try to subscribe through FreshRSS MCP. Either uses provision_feed or asks feed-agent and returns a feeds.yaml entry.",
+      "files": []
+    }
+  ]
+}

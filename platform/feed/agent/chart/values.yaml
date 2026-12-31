@@ -49,7 +49,6 @@ triage:
   # Folders rss2kb promotes wholesale (RSS2KB_CATEGORIES); triage skips them.
   excludeCategories:
     - GitHub Releases
-    - Security
   endpoint: http://kagent-controller.ai.svc.cluster.local:8083
   timeoutSeconds: 900
   image: python:3.12-alpine
