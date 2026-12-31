@@ -1,0 +1,23 @@
+{
+  "port": 3000,
+  "host": "0.0.0.0",
+  "healthEndpoint": "/healthz",
+  "healthCheck": "server",
+  "mcpServers": {
+    "freshrss": {
+      "command": "node",
+      "args": ["/opt/freshrss-mcp/dist/index.js"],
+      "env": {
+        "FRESHRSS_URL": "${FRESHRSS_URL}",
+        "FRESHRSS_USER": "${FRESHRSS_USER}",
+        "FRESHRSS_API_PASSWORD": "${FRESHRSS_API_PASSWORD}",
+        "ELICITATION": "${ELICITATION}"
+      },
+      "outputTransport": "streamableHttp",
+      "path": "/",
+      "processSharing": "all",
+      "minProcesses": 1,
+      "requestTimeout": 120000
+    }
+  }
+}

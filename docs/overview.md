@@ -77,6 +77,6 @@ flowchart TB
 | Observability (Prometheus, Grafana, Loki, Tempo, OTel) | hub on `application`, agents on `mlops` | `task platform:observability:deploy` + stage `04-monitoring` | [Observability](platform/observability.md) |
 | Media (Plex, *arr) | Portainer LXC | `platform/media/terraform/` | [Media](platform/media.md) |
 | Downloads (Gluetun, qBittorrent) | Portainer LXC | `platform/downloads/terraform/` | [Media](platform/media.md) |
-| News (FreshRSS) | Portainer LXC | `platform/news/terraform/` | — |
+| Feed (FreshRSS, freshrss-mcp) | `application`, MCP mesh Service on `mlops` | `task platform:feed:deploy` | — |
 | UniFi metrics (Grafana, InfluxDB, UnPoller) | Portainer LXC | `platform/observability/terraform/` | [Observability](platform/observability.md) |
 | Research (SearXNG, JupyterHub) | — | Defined in `platform/research/`, but its deploy step is commented out in `platform/Taskfile.yml` | [Research](platform/research.md) |

@@ -23,6 +23,20 @@ cd terraform && terraform apply
 docker compose up -d
 ```
 
+## MCP Server
+
+[freshrss-mcp](https://github.com/ni-c/freshrss-mcp) runs beside FreshRSS on the `application` cluster and reuses the `admin-api-password` key from the `freshrss-admin` secret. freshrss-mcp only speaks stdio, so supergateway serves it over Streamable HTTP. Manifests live in `kubernetes/apps/freshrss/mcp/`.
+
+```bash
+task platform:feed:deploy CLUSTER=application   # FreshRSS + freshrss-mcp
+task platform:feed:deploy CLUSTER=mlops         # ClusterMesh Service for freshrss-mcp
+task platform:ai:deploy CLUSTER=mlops           # registers RemoteMCPServer ai/freshrss
+```
+
+Endpoint on both clusters: `http://freshrss-mcp.feeds.svc.cluster.local:3000/mcp`.
+
+Guarded tools such as `mark_all_as_read` return a `confirm_token` that must be sent back in a second call. To limit the exposed tools, add `FRESHRSS_READ_ONLY`, `FRESHRSS_ALLOW_TOOLS` or `FRESHRSS_DENY_TOOLS` to the server `env` in `gateway.json`.
+
 ## Feed Source Configuration Plan
 
 FreshRSS supports native RSS/Atom feeds out of the box. For sources that don't provide feeds natively, use the strategies below.

@@ -7,7 +7,7 @@ vars:
 
 tasks:
   gen-opml:
-    dir: news
+    dir: feed
     desc: Generate FreshRSS OPML seeds from the YouTube subscriptions source of truth
     cmds:
       - |-
@@ -21,30 +21,33 @@ tasks:
         } | sha256sum | awk '{print $1}' > kubernetes/apps/freshrss/opml/.checksum
 
   deploy:
-    dir: news
-    desc: Deploy FreshRSS (application cluster only — skipped elsewhere so platform:deploy can continue)
+    dir: feed
+    desc: Deploy FreshRSS and its MCP server (application) or the MCP mesh Service (mlops); skipped elsewhere so platform:deploy can continue
     # deps: [gen-opml]
     vars:
       CLUSTER: '{{.CLUSTER | default "application"}}'
       KUBECONFIG_FILE: '{{.ROOT_DIR}}/kubernetes/generated/{{.CLUSTER}}/kubeconfig'
     cmds:
       - |-
-        if [ '{{.CLUSTER}}' != 'application' ]; then
-          echo "news:deploy skipped for CLUSTER={{.CLUSTER}} (FreshRSS is application-only)"
+        if [ ! -d './kubernetes/overlays/{{.CLUSTER}}' ]; then
+          echo "feed:deploy skipped for CLUSTER={{.CLUSTER}} (no overlay)"
           exit 0
         fi
-        kustomize build {{.KUSTOMIZE_FLAGS}} ./kubernetes/overlays/application | KUBECONFIG='{{.KUBECONFIG_FILE}}' kubectl apply -f -
-        KUBECONFIG='{{.KUBECONFIG_FILE}}' kubectl rollout status deployment/freshrss -n feeds --timeout=180s
+        kustomize build {{.KUSTOMIZE_FLAGS}} ./kubernetes/overlays/{{.CLUSTER}} | KUBECONFIG='{{.KUBECONFIG_FILE}}' kubectl apply -f -
+        if [ '{{.CLUSTER}}' = 'application' ]; then
+          KUBECONFIG='{{.KUBECONFIG_FILE}}' kubectl rollout status deployment/freshrss -n feeds --timeout=180s
+          KUBECONFIG='{{.KUBECONFIG_FILE}}' kubectl rollout status deployment/freshrss-mcp -n feeds --timeout=180s
+        fi
 
   destroy:
-    dir: news
+    dir: feed
     vars:
       CLUSTER: '{{.CLUSTER | default "application"}}'
       KUBECONFIG_FILE: '{{.ROOT_DIR}}/kubernetes/generated/{{.CLUSTER}}/kubeconfig'
     cmds:
       - |-
-        if [ '{{.CLUSTER}}' != 'application' ]; then
-          echo "news:destroy skipped for CLUSTER={{.CLUSTER}} (FreshRSS is application-only)"
+        if [ ! -d './kubernetes/overlays/{{.CLUSTER}}' ]; then
+          echo "feed:destroy skipped for CLUSTER={{.CLUSTER}} (no overlay)"
           exit 0
         fi
-        kustomize build {{.KUSTOMIZE_FLAGS}} ./kubernetes/overlays/application | KUBECONFIG='{{.KUBECONFIG_FILE}}' kubectl delete -f -
+        kustomize build {{.KUSTOMIZE_FLAGS}} ./kubernetes/overlays/{{.CLUSTER}} | KUBECONFIG='{{.KUBECONFIG_FILE}}' kubectl delete -f -

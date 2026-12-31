@@ -4,3 +4,4 @@ kind: Kustomization
 namespace: feeds
 resources:
   - ../../base
+  - ../../apps/freshrss/mcp/mcp-service.yaml

@@ -1,0 +1,110 @@
+---
+# https://github.com/ni-c/freshrss-mcp only speaks stdio. The init container
+# copies it out of its image and supergateway serves it over Streamable HTTP.
+# gateway.json shares one server process across clients, so a confirmation
+# token issued in one MCP session is still valid in the next.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: freshrss-mcp
+  namespace: feeds
+  labels:
+    app.kubernetes.io/name: freshrss-mcp
+    app.kubernetes.io/part-of: homelab
+spec:
+  # Confirmation tokens live in process memory, so keep a single replica.
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: freshrss-mcp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: freshrss-mcp
+        app.kubernetes.io/part-of: homelab
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        - name: copy-server
+          image: ghcr.io/ni-c/freshrss-mcp:0.3.2@sha256:a142384190ee5bd38a59ca9d642ac2e424ec05b6ef6fed6c8daa62d4ac2619a3
+          imagePullPolicy: IfNotPresent
+          command: ["cp", "-R", "/app/.", "/opt/freshrss-mcp/"]
+          volumeMounts:
+            - name: server
+              mountPath: /opt/freshrss-mcp
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+      containers:
+        - name: freshrss-mcp
+          image: ghcr.io/supercorp-ai/supergateway:4.5.0@sha256:ad72be5e9fa6e12ca2b332cd63f4334a78374b95b7efc7229ff243d33b0b707f
+          imagePullPolicy: IfNotPresent
+          args: ["--config", "/config/gateway.json"]
+          ports:
+            - name: http
+              containerPort: 3000
+              protocol: TCP
+          env:
+            - name: FRESHRSS_URL
+              value: http://freshrss.feeds.svc.cluster.local
+            - name: FRESHRSS_USER
+              value: teaglebuilt
+            - name: FRESHRSS_API_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: freshrss-admin
+                  key: admin-api-password
+            # The shared server process cannot route dialogs to one client, so
+            # guarded tools use the two-call confirmation token.
+            - name: ELICITATION
+              value: "false"
+          volumeMounts:
+            - name: server
+              mountPath: /opt/freshrss-mcp
+              readOnly: true
+            - name: config
+              mountPath: /config
+              readOnly: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 15
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+      volumes:
+        - name: server
+          emptyDir: {}
+        - name: config
+          configMap:
+            name: freshrss-mcp-gateway

@@ -1,0 +1,11 @@
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: RemoteMCPServer
+metadata:
+  name: freshrss
+  namespace: ai
+spec:
+  description: "FreshRSS MCP (self-hosted): RSS reader"
+  protocol: STREAMABLE_HTTP
+  url: http://freshrss-mcp.feeds.svc.cluster.local:3000/mcp
+  timeout: 120s
