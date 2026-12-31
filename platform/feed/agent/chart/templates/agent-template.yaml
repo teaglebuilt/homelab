@@ -2,17 +2,18 @@
 apiVersion: api.kagent.dev/v1alpha3
 kind: AgentTemplate
 metadata:
-  name: feed-agent
-  namespace: feed
+  name: {{ .Values.name }}
+  namespace: {{ .Values.namespace }}
   labels:
-    app.kubernetes.io/name: feed-agent
-    app.kubernetes.io/component: agent-template
-    app.kubernetes.io/part-of: feed-agent
+    {{- include "feed-agent.labels" (dict "name" .Values.name "component" "agent-template") | nindent 4 }}
 spec:
-  description: Manage feeds and articles.
+  description: >-
+    FreshRSS feed manager. Lists subscriptions, reads and labels articles, and
+    triages new articles for the knowledge base by labelling the ones worth
+    storing `{{ .Values.labels.promote }}`. Use for "what's new on X",
+    "what did <feed> publish", and feed triage.
   modelConfig:
-    name: llmd-vllm-config
-    namespace: ai
+    name: {{ .Values.modelConfig }}
   promptTemplate:
     dataSources:
       - name: kagent-builtin-prompts
@@ -20,12 +21,12 @@ spec:
       - name: homelab-shared-prompts
         alias: shared
   systemPrompt: |
-    { tpl (.Files.Get "prompts/system-prompt.md") . | trimSuffix "\n" | indent 4 | trim }}
+    {{- tpl (.Files.Get "prompts/system-prompt.md") . | trimSuffix "\n" | nindent 4 }}
   tools:
     - mcp:
         server:
           kind: RemoteMCPServer
-          name: freshrss-mcp
+          name: {{ .Values.mcpServer }}
         tools:
           - get_user_info
           - list_feeds
@@ -34,11 +35,13 @@ spec:
           - list_articles
           - get_articles
           - list_article_ids
-          - export_opml
           - mark_articles
+          {{- if .Values.manageSubscriptions }}
+          - export_opml
           - update_feed
           - subscribe_feed
           - unsubscribe_feed
           - import_opml
           - rename_category_or_label
           - delete_category_or_label
+          {{- end }}

@@ -2,14 +2,29 @@
 apiVersion: api.kagent.dev/v1alpha3
 kind: Agent
 metadata:
-  name: feed-agent
-  namespace: research
+  name: {{ .Values.name }}
+  namespace: {{ .Values.namespace }}
   labels:
-    app.kubernetes.io/name: feed-agent
-    app.kubernetes.io/part-of: feed-agent
+    {{- include "feed-agent.labels" (dict "name" .Values.name "component" "agent") | nindent 4 }}
 spec:
+  harnessRef:
+    name: {{ .Values.harness }}
   template:
     ref:
-      name: feed-agent
-  harnessRef:
-    name: kagent
+      name: {{ .Values.name }}
+  egressPolicyRefs:
+    - name: {{ .Values.name }}
+---
+# Explicit egress: an inferred policy alone does not reach actors.
+apiVersion: api.kagent.dev/v1alpha3
+kind: EgressPolicy
+metadata:
+  name: {{ .Values.name }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "feed-agent.labels" (dict "name" .Values.name "component" "agent") | nindent 4 }}
+spec:
+  destinations:
+    {{- range .Values.egressOrigins }}
+    - origin: {{ . }}
+    {{- end }}

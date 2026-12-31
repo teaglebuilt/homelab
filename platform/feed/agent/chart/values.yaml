@@ -1,0 +1,61 @@
+---
+# feed-agent: triages FreshRSS articles for the knowledge base and answers
+# "what's new" questions from the reader. Deployed to mlops, namespace ai,
+# where kagent, the freshrss RemoteMCPServer and the shared prompts live.
+namespace: ai
+name: feed-agent
+harness: kagent
+modelConfig: llmd-vllm-config
+# RemoteMCPServer ai/freshrss (registered by platform:ai:deploy).
+mcpServer: freshrss
+# subscribe/unsubscribe/import/rename/delete tools. Off: feeds.yaml in git is
+# the source of truth. A feed the agent subscribes is missing from git, and one
+# it unsubscribes comes back on the next pod start (provision.sh re-imports).
+manageSubscriptions: false
+
+egressOrigins:
+  - http://freshrss-mcp.feeds.svc.cluster.local:3000
+  - http://vllm-selfhosted.ai.svc.cluster.local:8000
+
+# FreshRSS user labels shared with rss2kb (knowledge repo,
+# agent/apps/rss2kb). Keep the names in step with its RSS2KB_* values.
+labels:
+  # Queue: rss2kb stores every article carrying it, then swaps it for `done`.
+  promote: kb
+  # Triage looked at the article and decided not to store it.
+  skip: kb-skip
+  # Written by rss2kb only.
+  done: kb-done
+  failed: kb-failed
+
+# What is worth keeping. Triage promotes an article only when it teaches
+# something durable about one of these.
+interests:
+  - AI engineering - LLM serving (vLLM, llm-d), agents, MCP, A2A, RAG, evals, local models
+  - Kubernetes and platform engineering - GitOps, Argo CD, Helm, operators, Talos, multi-cluster
+  - Networking - Cilium, eBPF, ClusterMesh, gateways, service mesh, DNS, VPNs
+  - Security and privacy - vulnerabilities in software we run, threat research, hardening, surveillance and privacy tooling
+  - Observability and SRE - Prometheus, Grafana, OpenTelemetry, incident practice
+  - Linux, storage and homelab hardware - kernel, ZFS, Proxmox, self-hosted services
+  - Data and infrastructure - Postgres, Qdrant, object storage, cloud architecture, IaC
+
+triage:
+  enabled: true
+  # Every 2h over a 3h window: the overlap is free, labelled articles are skipped.
+  schedule: "15 */2 * * *"
+  windowHours: 3
+  # One agent turn. ~150 tokens per excerpt keeps 40 well inside vLLM's 32k.
+  maxArticles: 40
+  # Folders rss2kb promotes wholesale (RSS2KB_CATEGORIES); triage skips them.
+  excludeCategories:
+    - GitHub Releases
+    - Security
+  endpoint: http://kagent-controller.ai.svc.cluster.local:8083
+  timeoutSeconds: 900
+  image: python:3.12-alpine
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi

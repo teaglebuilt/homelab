@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "freshrss": {
+      "type": "http",
+      "url": "http://feeds.homelab.internal/mcp",
+      "headers": {
+        "Authorization": "${FRESHRSS_API_KEY}"
+      }
+    }
+  }
+}

@@ -28,6 +28,17 @@ tasks:
         TAIL='{{.TAIL}}' \
         '{{.TASKFILE_DIR}}/debug-agent.sh'
 
+  call-agent:
+    desc: |
+      Call an agent
+      Usage: task platform:ai:call-agent AGENT=feed-agent
+    requires:
+      vars: [AGENT]
+    cmds:
+      - |
+        AGENT='{{.AGENT}}' \
+        '{{.TASKFILE_DIR}}/call-agent.sh'
+
   remove-stuck-session:
     desc: |
       List/delete kagent Sessions holding WorkerPool capacity (blocks Agent Ready

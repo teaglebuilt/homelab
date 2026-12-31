@@ -1,0 +1,81 @@
+{{- $t := .Values.triage }}
+{{- if $t.enabled }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ .Values.name }}-triage
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "feed-agent.labels" (dict "name" (printf "%s-triage" .Values.name) "component" "triage") | nindent 4 }}
+data:
+  triage.py: |
+    {{- .Files.Get "scripts/triage.py" | nindent 4 }}
+---
+# Sends the feed-agent one triage request per run. The agent labels articles
+# in FreshRSS; rss2kb (application cluster) stores the ones labelled
+# `{{ .Values.labels.promote }}`.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .Values.name }}-triage
+  namespace: {{ .Values.namespace }}
+  labels:
+    {{- include "feed-agent.labels" (dict "name" (printf "%s-triage" .Values.name) "component" "triage") | nindent 4 }}
+spec:
+  schedule: {{ $t.schedule | quote }}
+  timeZone: Etc/UTC
+  # One agent turn at a time: a second request would be rejected as busy.
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 0
+      activeDeadlineSeconds: {{ add $t.timeoutSeconds 360 }}
+      template:
+        metadata:
+          labels:
+            {{- include "feed-agent.labels" (dict "name" (printf "%s-triage" .Values.name) "component" "triage") | nindent 12 }}
+          annotations:
+            checksum/script: {{ .Files.Get "scripts/triage.py" | sha256sum }}
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 65534
+            runAsGroup: 65534
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: triage
+              image: {{ $t.image }}
+              command: ["python", "-I", "/scripts/triage.py"]
+              env:
+                - name: A2A_ENDPOINT
+                  value: "{{ trimSuffix "/" $t.endpoint }}/agents/{{ .Values.namespace }}/{{ .Values.name }}"
+                - name: TRIAGE_WINDOW_HOURS
+                  value: {{ $t.windowHours | quote }}
+                - name: TRIAGE_LIMIT
+                  value: {{ $t.maxArticles | quote }}
+                - name: TRIAGE_EXCLUDE_CATEGORIES
+                  value: {{ $t.excludeCategories | toJson | quote }}
+                - name: TRIAGE_TIMEOUT_SECONDS
+                  value: {{ $t.timeoutSeconds | quote }}
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop: ["ALL"]
+              resources:
+                {{- toYaml $t.resources | nindent 16 }}
+              volumeMounts:
+                - name: scripts
+                  mountPath: /scripts
+                  readOnly: true
+          volumes:
+            - name: scripts
+              configMap:
+                name: {{ .Values.name }}-triage
+{{- end }}
