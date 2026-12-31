@@ -6,6 +6,11 @@ resources:
   - ../../base
   - ../../apps/searxng/mesh
   - ../../apps/searxng/mcp
-  - workerpool.yaml
-  - harness.yaml
-  - research-agent.yaml
+helmCharts:
+  - name: research-agent
+    namespace: research
+    releaseName: research-agent
+    chart: ../../agent
+    version: 0.1.0
+    values:
+      - values.yaml

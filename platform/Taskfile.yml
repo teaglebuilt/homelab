@@ -18,8 +18,8 @@ includes:
     taskfile: observability/Taskfile.yml
   research:
     taskfile: research/Taskfile.yml
-  news:
-    taskfile: news/Taskfile.yaml
+  feed:
+    taskfile: feed/Taskfile.yaml
 
 tasks:
   deploy:
@@ -42,7 +42,7 @@ tasks:
         vars: { CLUSTER: '{{.CLUSTER}}' }
       - task: research:deploy
         vars: { CLUSTER: '{{.CLUSTER}}' }
-      - task: news:deploy
+      - task: feed:deploy
         vars: { CLUSTER: '{{.CLUSTER}}' }
       - kubectl rollout restart deployment reflector -n kube-system
 

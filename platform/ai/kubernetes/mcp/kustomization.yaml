@@ -6,6 +6,7 @@ resources:
   - github.yaml
   - context7.yaml
   - firecrawl.yaml
+  - freshrss.yaml
   - kagent-controller.yaml
   - grafana-mcp.yaml
   - n8n.yaml

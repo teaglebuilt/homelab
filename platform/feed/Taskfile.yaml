@@ -1,0 +1,64 @@
+---
+version: 3
+
+vars:
+  TERRAFORM: tofu -chdir=terraform
+  KUSTOMIZE_FLAGS: --enable-helm --enable-exec --enable-alpha-plugins --load-restrictor LoadRestrictionsNone
+  FRESHRSS_API_KEY: $(kubectl --context application get secrets freshrss-admin -n feeds -o jsonpath='{.data.admin-api-password}' | base64 --decode)
+
+tasks:
+  gen-opml:
+    dir: feed
+    desc: Generate FreshRSS OPML seeds in feeds/ from feeds.yaml
+    sources:
+      - feeds.yaml
+      - scripts/build_opml.py
+      - kubernetes/apps/freshrss/scripts/provision.sh
+    generates:
+      - feeds/*.opml
+      - kubernetes/apps/freshrss/opml/.checksum
+    cmds:
+      - python3 scripts/build_opml.py
+      - |-
+        {
+          sha256sum feeds/*.opml
+          sha256sum kubernetes/apps/freshrss/scripts/provision.sh
+        } | sha256sum | awk '{print $1}' > kubernetes/apps/freshrss/opml/.checksum
+
+  check-opml:
+    dir: feed
+    desc: Fail if feeds/*.opml is out of date with feeds.yaml
+    cmds:
+      - python3 scripts/build_opml.py --check
+
+  deploy:
+    dir: feed
+    desc: Deploy FreshRSS and its MCP server (application) or the MCP mesh Service (mlops); skipped elsewhere so platform:deploy can continue
+    deps: [gen-opml]
+    vars:
+      CLUSTER: '{{.CLUSTER | default "application"}}'
+      KUBECONFIG_FILE: '{{.ROOT_DIR}}/kubernetes/generated/{{.CLUSTER}}/kubeconfig'
+    cmds:
+      - |-
+        if [ ! -d './kubernetes/overlays/{{.CLUSTER}}' ]; then
+          echo "feed:deploy skipped for CLUSTER={{.CLUSTER}} (no overlay)"
+          exit 0
+        fi
+        kustomize build {{.KUSTOMIZE_FLAGS}} ./kubernetes/overlays/{{.CLUSTER}} | KUBECONFIG='{{.KUBECONFIG_FILE}}' kubectl apply -f -
+        if [ '{{.CLUSTER}}' = 'application' ]; then
+          KUBECONFIG='{{.KUBECONFIG_FILE}}' kubectl rollout status deployment/freshrss -n feeds --timeout=180s
+          KUBECONFIG='{{.KUBECONFIG_FILE}}' kubectl rollout status deployment/freshrss-mcp -n feeds --timeout=180s
+        fi
+
+  destroy:
+    dir: feed
+    vars:
+      CLUSTER: '{{.CLUSTER | default "application"}}'
+      KUBECONFIG_FILE: '{{.ROOT_DIR}}/kubernetes/generated/{{.CLUSTER}}/kubeconfig'
+    cmds:
+      - |-
+        if [ ! -d './kubernetes/overlays/{{.CLUSTER}}' ]; then
+          echo "feed:destroy skipped for CLUSTER={{.CLUSTER}} (no overlay)"
+          exit 0
+        fi
+        kustomize build {{.KUSTOMIZE_FLAGS}} ./kubernetes/overlays/{{.CLUSTER}} | KUBECONFIG='{{.KUBECONFIG_FILE}}' kubectl delete -f -

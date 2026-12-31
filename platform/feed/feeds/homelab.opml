@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<opml version="2.0">
+  <head>
+    <title>homelab</title>
+  </head>
+  <body>
+    <outline text="Self-Hosting" title="Self-Hosting">
+      <outline text="selfh.st" title="selfh.st" type="rss" xmlUrl="https://selfh.st/rss/" htmlUrl="https://selfh.st" />
+      <outline text="VirtualizationHowTo" title="VirtualizationHowTo" type="rss" xmlUrl="https://www.virtualizationhowto.com/feed/" htmlUrl="https://www.virtualizationhowto.com" />
+      <outline text="Awesome Selfhosted Releases" title="Awesome Selfhosted Releases" type="rss" xmlUrl="https://github.com/awesome-selfhosted/awesome-selfhosted/releases.atom" htmlUrl="https://github.com/awesome-selfhosted/awesome-selfhosted" />
+      <outline text="Home Assistant Blog" title="Home Assistant Blog" type="rss" xmlUrl="https://www.home-assistant.io/atom.xml" htmlUrl="https://www.home-assistant.io/blog/" />
+      <outline text="Miniflux Releases" title="Miniflux Releases" type="rss" xmlUrl="https://github.com/miniflux/v2/releases.atom" htmlUrl="https://github.com/miniflux/v2" />
+      <outline text="Jellyfin Blog" title="Jellyfin Blog" type="rss" xmlUrl="https://jellyfin.org/index.xml" htmlUrl="https://jellyfin.org" />
+      <outline text="n8n Blog" title="n8n Blog" type="rss" xmlUrl="https://blog.n8n.io/rss/" htmlUrl="https://blog.n8n.io" />
+    </outline>
+    <outline text="Virtualization &amp; Homelab" title="Virtualization &amp; Homelab">
+      <outline text="Proxmox RSS" title="Proxmox RSS" type="rss" xmlUrl="https://www.proxmox.com/en/rss" htmlUrl="https://www.proxmox.com/en/news" />
+      <outline text="TrueNAS Blog" title="TrueNAS Blog" type="rss" xmlUrl="https://www.truenas.com/blog/feed/" htmlUrl="https://www.truenas.com/blog/" />
+      <outline text="OpenZFS News" title="OpenZFS News" type="rss" xmlUrl="https://openzfs.org/w/index.php?title=News&amp;feed=atom" htmlUrl="https://openzfs.org" />
+      <outline text="Jeff Geerling Blog" title="Jeff Geerling Blog" type="rss" xmlUrl="https://www.jeffgeerling.com/blog.xml" htmlUrl="https://www.jeffgeerling.com" />
+      <outline text="ServeTheHome" title="ServeTheHome" type="rss" xmlUrl="https://www.servethehome.com/feed/" htmlUrl="https://www.servethehome.com" />
+      <outline text="StorageReview" title="StorageReview" type="rss" xmlUrl="https://www.storagereview.com/feed" htmlUrl="https://www.storagereview.com" />
+    </outline>
+  </body>
+</opml>

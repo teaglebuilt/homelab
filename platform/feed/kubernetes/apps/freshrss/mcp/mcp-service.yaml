@@ -1,0 +1,23 @@
+---
+# Cilium ClusterMesh front door. The pod runs on `application` next to FreshRSS;
+# `mlops` applies this same Service with no local backends so kagent can reach it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: freshrss-mcp
+  namespace: feeds
+  labels:
+    app.kubernetes.io/name: freshrss-mcp
+    app.kubernetes.io/part-of: homelab
+  annotations:
+    service.cilium.io/global: "true"
+    service.cilium.io/shared: "true"
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: freshrss-mcp
+  ports:
+    - name: http
+      port: 3000
+      targetPort: 3000
+      protocol: TCP

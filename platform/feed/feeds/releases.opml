@@ -1,0 +1,31 @@
+<?xml version='1.0' encoding='utf-8'?>
+<opml version="2.0">
+  <head>
+    <title>releases</title>
+  </head>
+  <body>
+    <outline text="GitHub Releases" title="GitHub Releases">
+      <outline text="Kubernetes Releases" title="Kubernetes Releases" type="rss" xmlUrl="https://github.com/kubernetes/kubernetes/releases.atom" htmlUrl="https://github.com/kubernetes/kubernetes" />
+      <outline text="K3s Releases" title="K3s Releases" type="rss" xmlUrl="https://github.com/k3s-io/k3s/releases.atom" htmlUrl="https://github.com/k3s-io/k3s" />
+      <outline text="Grafana Releases" title="Grafana Releases" type="rss" xmlUrl="https://github.com/grafana/grafana/releases.atom" htmlUrl="https://github.com/grafana/grafana" />
+      <outline text="Loki Releases" title="Loki Releases" type="rss" xmlUrl="https://github.com/grafana/loki/releases.atom" htmlUrl="https://github.com/grafana/loki" />
+      <outline text="Prometheus Releases" title="Prometheus Releases" type="rss" xmlUrl="https://github.com/prometheus/prometheus/releases.atom" htmlUrl="https://github.com/prometheus/prometheus" />
+      <outline text="OpenTelemetry Collector Releases" title="OpenTelemetry Collector Releases" type="rss" xmlUrl="https://github.com/open-telemetry/opentelemetry-collector/releases.atom" htmlUrl="https://github.com/open-telemetry/opentelemetry-collector" />
+      <outline text="Cilium Releases" title="Cilium Releases" type="rss" xmlUrl="https://github.com/cilium/cilium/releases.atom" htmlUrl="https://github.com/cilium/cilium" />
+      <outline text="Argo CD Releases" title="Argo CD Releases" type="rss" xmlUrl="https://github.com/argoproj/argo-cd/releases.atom" htmlUrl="https://github.com/argoproj/argo-cd" />
+      <outline text="Flux Releases" title="Flux Releases" type="rss" xmlUrl="https://github.com/fluxcd/flux2/releases.atom" htmlUrl="https://github.com/fluxcd/flux2" />
+      <outline text="Traefik Releases" title="Traefik Releases" type="rss" xmlUrl="https://github.com/traefik/traefik/releases.atom" htmlUrl="https://github.com/traefik/traefik" />
+      <outline text="Caddy Releases" title="Caddy Releases" type="rss" xmlUrl="https://github.com/caddyserver/caddy/releases.atom" htmlUrl="https://github.com/caddyserver/caddy" />
+      <outline text="Home Assistant Releases" title="Home Assistant Releases" type="rss" xmlUrl="https://github.com/home-assistant/core/releases.atom" htmlUrl="https://github.com/home-assistant/core" />
+      <outline text="Immich Releases" title="Immich Releases" type="rss" xmlUrl="https://github.com/immich-app/immich/releases.atom" htmlUrl="https://github.com/immich-app/immich" />
+      <outline text="Authentik Releases" title="Authentik Releases" type="rss" xmlUrl="https://github.com/goauthentik/authentik/releases.atom" htmlUrl="https://github.com/goauthentik/authentik" />
+      <outline text="Gitea Releases" title="Gitea Releases" type="rss" xmlUrl="https://github.com/go-gitea/gitea/releases.atom" htmlUrl="https://github.com/go-gitea/gitea" />
+      <outline text="Forgejo Releases" title="Forgejo Releases" type="rss" xmlUrl="https://codeberg.org/forgejo/forgejo/releases.rss" htmlUrl="https://codeberg.org/forgejo/forgejo" />
+      <outline text="CrowdSec Releases" title="CrowdSec Releases" type="rss" xmlUrl="https://github.com/crowdsecurity/crowdsec/releases.atom" htmlUrl="https://github.com/crowdsecurity/crowdsec" />
+      <outline text="Ollama Releases" title="Ollama Releases" type="rss" xmlUrl="https://github.com/ollama/ollama/releases.atom" htmlUrl="https://github.com/ollama/ollama" />
+      <outline text="Open WebUI Releases" title="Open WebUI Releases" type="rss" xmlUrl="https://github.com/open-webui/open-webui/releases.atom" htmlUrl="https://github.com/open-webui/open-webui" />
+      <outline text="n8n Releases" title="n8n Releases" type="rss" xmlUrl="https://github.com/n8n-io/n8n/releases.atom" htmlUrl="https://github.com/n8n-io/n8n" />
+      <outline text="FreshRSS Releases" title="FreshRSS Releases" type="rss" xmlUrl="https://github.com/FreshRSS/FreshRSS/releases.atom" htmlUrl="https://github.com/FreshRSS/FreshRSS" />
+    </outline>
+  </body>
+</opml>
