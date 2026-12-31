@@ -20,4 +20,8 @@ spec:
         "/v1/messages": Messages
         "/v1/messages/count_tokens": AnthropicTokenCount
         "/v1/chat/completions": Completions
+        # OpenAI Responses API (Firecrawl's AI SDK client). Passthrough: the
+        # gateway's Responses parser rejects the AI SDK's input shape, vLLM
+        # serves it natively.
+        "/v1/responses": Passthrough
         "/v1/models": Passthrough

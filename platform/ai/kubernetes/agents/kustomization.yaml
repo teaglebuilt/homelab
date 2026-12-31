@@ -8,6 +8,10 @@ helmCharts:
     version: 0.1.0
     releaseName: shared-agents
     namespace: ai
+    valuesInline:
+      scrapingAgent:
+        model:
+          name: llmd-vllm-config
   - name: solutions-architect
     repo: oci://ghcr.io/teaglebuilt/charts
     version: 0.3.0

@@ -71,11 +71,18 @@ helmCharts:
         HDX_NODE_BETA_MODE: "1"
         NUQ_DATABASE_URL: "postgresql://postgres:password@firecrawl-firecrawl-nuq-postgres:5432/postgres"
         SEARXNG_ENDPOINT: "http://searxng.research.svc.cluster.local:8080"
+        # LLM features (extract, json format, agent) use self-hosted vLLM on
+        # mlops through the ai-gateway ClusterMesh service. No embedding model
+        # is served there, so MODEL_EMBEDDING_NAME stays unset.
+        OPENAI_BASE_URL: "http://ai-gateway-mesh.ai.svc.cluster.local/vllm/v1"
+        MODEL_NAME: "vllm-selfhosted"
       playwrightConfig:
         PORT: "3000"
       secret:
         TEST_API_KEY: "your-doing-it-peter"
-        OPENAI_API_KEY: ""
+        # Placeholder: the gateway's /vllm route does not authenticate, but the
+        # OpenAI client refuses an empty key.
+        OPENAI_API_KEY: "vllm-selfhosted"
         SLACK_WEBHOOK_URL: ""
         LLAMAPARSE_API_KEY: ""
         BULL_AUTH_KEY: ""
