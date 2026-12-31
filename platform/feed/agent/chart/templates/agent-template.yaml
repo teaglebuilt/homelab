@@ -1,0 +1,44 @@
+---
+apiVersion: api.kagent.dev/v1alpha3
+kind: AgentTemplate
+metadata:
+  name: feed-agent
+  namespace: feed
+  labels:
+    app.kubernetes.io/name: feed-agent
+    app.kubernetes.io/component: agent-template
+    app.kubernetes.io/part-of: feed-agent
+spec:
+  description: Manage feeds and articles.
+  modelConfig:
+    name: llmd-vllm-config
+    namespace: ai
+  promptTemplate:
+    dataSources:
+      - name: kagent-builtin-prompts
+        alias: builtin
+      - name: homelab-shared-prompts
+        alias: shared
+  systemPrompt: |
+    { tpl (.Files.Get "prompts/system-prompt.md") . | trimSuffix "\n" | indent 4 | trim }}
+  tools:
+    - mcp:
+        server:
+          kind: RemoteMCPServer
+          name: freshrss-mcp
+        tools:
+          - get_user_info
+          - list_feeds
+          - list_categories
+          - get_unread_counts
+          - list_articles
+          - get_articles
+          - list_article_ids
+          - export_opml
+          - mark_articles
+          - update_feed
+          - subscribe_feed
+          - unsubscribe_feed
+          - import_opml
+          - rename_category_or_label
+          - delete_category_or_label

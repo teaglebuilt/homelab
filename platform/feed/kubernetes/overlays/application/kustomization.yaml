@@ -5,4 +5,3 @@ namespace: feeds
 resources:
   - ../../base
   - ../../apps/freshrss
-  - httproute.yaml

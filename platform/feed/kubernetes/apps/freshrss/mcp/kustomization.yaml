@@ -5,7 +5,6 @@ namespace: feeds
 resources:
   - mcp-deployment.yaml
   - mcp-service.yaml
-# The generated name carries a content hash, so editing gateway.json rolls the pod.
 configMapGenerator:
   - name: freshrss-mcp-gateway
     files:

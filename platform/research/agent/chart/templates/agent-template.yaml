@@ -13,6 +13,14 @@ spec:
   modelConfig:
     name: llmd-vllm-config
     namespace: ai
+  promptTemplate:
+    dataSources:
+      - name: kagent-builtin-prompts
+        alias: builtin
+      - name: homelab-shared-prompts
+        alias: shared
+  systemPrompt: |
+    { tpl (.Files.Get "prompts/system-prompt.md") . | trimSuffix "\n" | indent 4 | trim }}
   tools:
     - mcp:
         server:

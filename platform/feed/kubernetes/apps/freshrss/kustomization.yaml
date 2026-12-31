@@ -6,7 +6,6 @@ resources:
   - deployment.yaml
   - service.yaml
   - pvc.yaml
-  - mcp
 generators:
   - secrets-generator.yaml
 generatorOptions:
