@@ -9,6 +9,10 @@
                xmlUrl="https://github.com/FreshRSS/FreshRSS/releases.atom"
                htmlUrl="https://github.com/FreshRSS/FreshRSS/"
                description="FreshRSS releases @ GitHub"/>
+      <outline text="Intel Techniques" type="rss"
+               xmlUrl="https://inteltechniques.com/blog/rss.xml"
+               htmlUrl="https://inteltechniques.com/blog/"
+               description="IntelTechniques by Michael Bazzell"/>
     </outline>
   </body>
 </opml>

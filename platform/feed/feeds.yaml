@@ -9,5 +9,5 @@ feeds:
         endpoint: "https://myapp.${DOMAIN}/webhook"
       - type: slack
         webhook_url: "https://hooks.slack.com/services/YOUR_SLACK_WEBHOOK"
-    - name: "Intel Techniques"
-      url: https://inteltechniques.com/blog/
+  - name: "Intel Techniques"
+    url: "https://inteltechniques.com/blog/rss.xml"
