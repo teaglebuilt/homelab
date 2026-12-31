@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='utf-8'?>
+<opml version="2.0">
+  <head>
+    <title>security</title>
+  </head>
+  <body>
+    <outline text="General" title="General">
+      <outline text="Intel Techniques" title="Intel Techniques" type="rss" xmlUrl="https://inteltechniques.com/blog/rss.xml" htmlUrl="https://inteltechniques.com/blog/rss.xml" />
+    </outline>
+    <outline text="Security" title="Security">
+      <outline text="CISA Cybersecurity Advisories" title="CISA Cybersecurity Advisories" type="rss" xmlUrl="https://www.cisa.gov/cybersecurity-advisories/all.xml" htmlUrl="https://www.cisa.gov/news-events/cybersecurity-advisories" />
+      <outline text="CISA Known Exploited Vulnerabilities" title="CISA Known Exploited Vulnerabilities" type="rss" xmlUrl="https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json" htmlUrl="https://www.cisa.gov/known-exploited-vulnerabilities-catalog" />
+      <outline text="Krebs on Security" title="Krebs on Security" type="rss" xmlUrl="https://krebsonsecurity.com/feed/" htmlUrl="https://krebsonsecurity.com" />
+      <outline text="SANS Internet Storm Center" title="SANS Internet Storm Center" type="rss" xmlUrl="https://isc.sans.edu/rssfeed.xml" htmlUrl="https://isc.sans.edu" />
+      <outline text="CrowdSec Blog" title="CrowdSec Blog" type="rss" xmlUrl="https://www.crowdsec.net/blog/rss.xml" htmlUrl="https://www.crowdsec.net/blog" />
+      <outline text="Google Project Zero" title="Google Project Zero" type="rss" xmlUrl="https://googleprojectzero.blogspot.com/feeds/posts/default" htmlUrl="https://googleprojectzero.blogspot.com" />
+      <outline text="Microsoft Security Response Center" title="Microsoft Security Response Center" type="rss" xmlUrl="https://msrc.microsoft.com/blog/feed" htmlUrl="https://msrc.microsoft.com/blog" />
+    </outline>
+    <outline text="Privacy" title="Privacy">
+      <outline text="EFF Deeplinks" title="EFF Deeplinks" type="rss" xmlUrl="https://www.eff.org/rss/updates.xml" htmlUrl="https://www.eff.org/deeplinks" />
+      <outline text="noyb" title="noyb" type="rss" xmlUrl="https://noyb.eu/en/rss" htmlUrl="https://noyb.eu/en" />
+      <outline text="EDRi" title="EDRi" type="rss" xmlUrl="https://edri.org/feed/" htmlUrl="https://edri.org" />
+      <outline text="Access Now" title="Access Now" type="rss" xmlUrl="https://www.accessnow.org/feed/" htmlUrl="https://www.accessnow.org" />
+      <outline text="Open Rights Group" title="Open Rights Group" type="rss" xmlUrl="https://www.openrightsgroup.org/feed/" htmlUrl="https://www.openrightsgroup.org" />
+      <outline text="EPIC" title="EPIC" type="rss" xmlUrl="https://epic.org/feed/" htmlUrl="https://epic.org" />
+      <outline text="Article 19" title="Article 19" type="rss" xmlUrl="https://www.article19.org/feed/" htmlUrl="https://www.article19.org" />
+      <outline text="Fight for the Future" title="Fight for the Future" type="rss" xmlUrl="https://www.fightforthefuture.org/news/feed.xml" htmlUrl="https://www.fightforthefuture.org/news" />
+      <outline text="Freedom of the Press Foundation" title="Freedom of the Press Foundation" type="rss" xmlUrl="https://freedom.press/news/feed/" htmlUrl="https://freedom.press/news" />
+      <outline text="404 Media" title="404 Media" type="rss" xmlUrl="https://www.404media.co/rss/" htmlUrl="https://www.404media.co" />
+      <outline text="The Markup" title="The Markup" type="rss" xmlUrl="https://themarkup.org/feeds/rss.xml" htmlUrl="https://themarkup.org" />
+      <outline text="Techdirt" title="Techdirt" type="rss" xmlUrl="https://www.techdirt.com/feed/" htmlUrl="https://www.techdirt.com" />
+      <outline text="Pluralistic (Cory Doctorow)" title="Pluralistic (Cory Doctorow)" type="rss" xmlUrl="https://pluralistic.net/feed/" htmlUrl="https://pluralistic.net" />
+      <outline text="Citizen Lab" title="Citizen Lab" type="rss" xmlUrl="https://citizenlab.ca/feed/" htmlUrl="https://citizenlab.ca" />
+      <outline text="Schneier on Security" title="Schneier on Security" type="rss" xmlUrl="https://www.schneier.com/feed/atom/" htmlUrl="https://www.schneier.com" />
+      <outline text="Future of Privacy Forum" title="Future of Privacy Forum" type="rss" xmlUrl="https://fpf.org/feed/" htmlUrl="https://fpf.org" />
+      <outline text="European Data Protection Board" title="European Data Protection Board" type="rss" xmlUrl="https://www.edpb.europa.eu/feed/news_en" htmlUrl="https://www.edpb.europa.eu" />
+      <outline text="Tor Project Blog" title="Tor Project Blog" type="rss" xmlUrl="https://blog.torproject.org/rss.xml" htmlUrl="https://blog.torproject.org" />
+      <outline text="Signal Blog" title="Signal Blog" type="rss" xmlUrl="https://signal.org/blog/rss.xml" htmlUrl="https://signal.org/blog" />
+      <outline text="Proton Blog" title="Proton Blog" type="rss" xmlUrl="https://proton.me/blog/feed" htmlUrl="https://proton.me/blog" />
+      <outline text="Mullvad Blog" title="Mullvad Blog" type="rss" xmlUrl="https://mullvad.net/en/blog/feed/atom/" htmlUrl="https://mullvad.net/en/blog" />
+      <outline text="Tuta Blog" title="Tuta Blog" type="rss" xmlUrl="https://tuta.com/blog/feed.xml" htmlUrl="https://tuta.com/blog" />
+      <outline text="DuckDuckGo Blog" title="DuckDuckGo Blog" type="rss" xmlUrl="https://spreadprivacy.com/rss/" htmlUrl="https://spreadprivacy.com" />
+      <outline text="#privacy on Mastodon" title="#privacy on Mastodon" type="rss" xmlUrl="https://mastodon.social/tags/privacy.rss" htmlUrl="https://mastodon.social/tags/privacy" />
+      <outline text="Meredith Whittaker (Bluesky)" title="Meredith Whittaker (Bluesky)" type="rss" xmlUrl="https://bsky.app/profile/meredithmeredith.bsky.social/rss" htmlUrl="https://bsky.app/profile/meredithmeredith.bsky.social" />
+      <outline text="Tor Project (Mastodon)" title="Tor Project (Mastodon)" type="rss" xmlUrl="https://mastodon.social/@torproject.rss" htmlUrl="https://mastodon.social/@torproject" />
+      <outline text="Privacy Guides (Mastodon)" title="Privacy Guides (Mastodon)" type="rss" xmlUrl="https://mastodon.neat.computer/@privacyguides.rss" htmlUrl="https://mastodon.neat.computer/@privacyguides" />
+      <outline text="The Hated One" title="The Hated One" type="rss" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCjr2bPAyPV7t35MvcgT3W8Q" htmlUrl="https://www.youtube.com/@TheHatedOne" />
+      <outline text="Naomi Brockwell TV" title="Naomi Brockwell TV" type="rss" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCSuHzQ3GrHSzoBbwrIq3LLA" htmlUrl="https://www.youtube.com/@NaomiBrockwellTV" />
+    </outline>
+  </body>
+</opml>

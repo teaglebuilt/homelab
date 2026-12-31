@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<opml version="2.0">
+  <head>
+    <title>media</title>
+  </head>
+  <body>
+    <outline text="YouTube" title="YouTube">
+      <outline text="Techno Tim" title="Techno Tim" type="rss" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC4w1YQAJMWOz4qtxinq55LQ" htmlUrl="https://www.youtube.com/@TechnoTim" />
+      <outline text="Christian Lempa" title="Christian Lempa" type="rss" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCZNhwA1B5YqiY1nLzmM0ZRg" htmlUrl="https://www.youtube.com/@christianlempa" />
+      <outline text="Learn Linux TV" title="Learn Linux TV" type="rss" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCxQKHvKbmSzGMvUrVtJYnUA" htmlUrl="https://www.youtube.com/@LearnLinuxTV" />
+      <outline text="Jeff Geerling" title="Jeff Geerling" type="rss" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCR-DXc1voovS8nhAvccRZhg" htmlUrl="https://www.youtube.com/@JeffGeerling" />
+      <outline text="NetworkChuck" title="NetworkChuck" type="rss" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC9x0AN7BWHpCDHSm9NiJFJQ" htmlUrl="https://www.youtube.com/@NetworkChuck" />
+      <outline text="TechWorld with Nana" title="TechWorld with Nana" type="rss" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCdngmbVKX1Tgre699-XLlUA" htmlUrl="https://www.youtube.com/@TechWorldwithNana" />
+      <outline text="Fireship" title="Fireship" type="rss" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCsBjURrPoezykLs9EqgamOA" htmlUrl="https://www.youtube.com/@Fireship" />
+      <outline text="IBM Technology" title="IBM Technology" type="rss" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCBR6sHCP1P8sBC5qH4IeE5g" htmlUrl="https://www.youtube.com/@IBMTechnology" />
+      <outline text="Two Minute Papers" title="Two Minute Papers" type="rss" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UCbfYPyITQ-7l4upoX8nvctg" htmlUrl="https://www.youtube.com/@TwoMinutePapers" />
+      <outline text="IndyDevDan" title="IndyDevDan" type="rss" xmlUrl="https://www.youtube.com/feeds/videos.xml?channel_id=UC_x36zCEGilGpB1m-V4gmjg" htmlUrl="https://www.youtube.com/@indydevdan" />
+    </outline>
+    <outline text="Podcasts" title="Podcasts">
+      <outline text="Self-Hosted" title="Self-Hosted" type="rss" xmlUrl="https://feeds.fireside.fm/selfhosted/rss" htmlUrl="https://selfhosted.show" />
+      <outline text="Kubernetes Podcast" title="Kubernetes Podcast" type="rss" xmlUrl="https://kubernetespodcast.com/episodes/feed.xml" htmlUrl="https://kubernetespodcast.com" />
+      <outline text="Changelog" title="Changelog" type="rss" xmlUrl="https://changelog.com/podcast/feed" htmlUrl="https://changelog.com/podcast" />
+      <outline text="Linux Unplugged" title="Linux Unplugged" type="rss" xmlUrl="https://feeds.jupiterbroadcasting.com/linux-unplugged" htmlUrl="https://linuxunplugged.com" />
+    </outline>
+  </body>
+</opml>

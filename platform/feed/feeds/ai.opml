@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<opml version="2.0">
+  <head>
+    <title>ai</title>
+  </head>
+  <body>
+    <outline text="AI" title="AI">
+      <outline text="OpenAI News" title="OpenAI News" type="rss" xmlUrl="https://openai.com/news/rss.xml" htmlUrl="https://openai.com/news" />
+      <outline text="Anthropic News" title="Anthropic News" type="rss" xmlUrl="https://www.anthropic.com/news/rss.xml" htmlUrl="https://www.anthropic.com/news" />
+      <outline text="Hugging Face Blog" title="Hugging Face Blog" type="rss" xmlUrl="https://huggingface.co/blog/feed.xml" htmlUrl="https://huggingface.co/blog" />
+      <outline text="Ollama Blog" title="Ollama Blog" type="rss" xmlUrl="https://ollama.com/blog/rss.xml" htmlUrl="https://ollama.com/blog" />
+      <outline text="LangChain Blog" title="LangChain Blog" type="rss" xmlUrl="https://blog.langchain.dev/rss/" htmlUrl="https://blog.langchain.dev" />
+      <outline text="Weights &amp; Biases" title="Weights &amp; Biases" type="rss" xmlUrl="https://wandb.ai/site/rss.xml" htmlUrl="https://wandb.ai" />
+      <outline text="Mistral AI News" title="Mistral AI News" type="rss" xmlUrl="https://mistral.ai/news/rss.xml" htmlUrl="https://mistral.ai/news" />
+      <outline text="Cohere Blog" title="Cohere Blog" type="rss" xmlUrl="https://cohere.com/blog/rss.xml" htmlUrl="https://cohere.com/blog" />
+      <outline text="Google DeepMind Blog" title="Google DeepMind Blog" type="rss" xmlUrl="https://deepmind.google/blog/rss.xml" htmlUrl="https://deepmind.google/blog" />
+      <outline text="NVIDIA Technical Blog - AI" title="NVIDIA Technical Blog - AI" type="rss" xmlUrl="https://developer.nvidia.com/blog/category/deep-learning/feed/" htmlUrl="https://developer.nvidia.com/blog" />
+    </outline>
+  </body>
+</opml>

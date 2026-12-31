@@ -9,22 +9,32 @@ vars:
 tasks:
   gen-opml:
     dir: feed
-    desc: Generate FreshRSS OPML seeds from the YouTube subscriptions source of truth
+    desc: Generate FreshRSS OPML seeds in feeds/ from feeds.yaml
+    sources:
+      - feeds.yaml
+      - scripts/build_opml.py
+      - kubernetes/apps/freshrss/scripts/provision.sh
+    generates:
+      - feeds/*.opml
+      - kubernetes/apps/freshrss/opml/.checksum
     cmds:
-      - |-
-        python3 .claude/skills/youtube/scripts/generate_opml.py \
-          --input youtube-subscriptions.yaml \
-          --output kubernetes/apps/freshrss/opml/youtube-subscriptions.opml
+      - python3 scripts/build_opml.py
       - |-
         {
-          sha256sum kubernetes/apps/freshrss/opml/*.opml
+          sha256sum feeds/*.opml
           sha256sum kubernetes/apps/freshrss/scripts/provision.sh
         } | sha256sum | awk '{print $1}' > kubernetes/apps/freshrss/opml/.checksum
+
+  check-opml:
+    dir: feed
+    desc: Fail if feeds/*.opml is out of date with feeds.yaml
+    cmds:
+      - python3 scripts/build_opml.py --check
 
   deploy:
     dir: feed
     desc: Deploy FreshRSS and its MCP server (application) or the MCP mesh Service (mlops); skipped elsewhere so platform:deploy can continue
-    # deps: [gen-opml]
+    deps: [gen-opml]
     vars:
       CLUSTER: '{{.CLUSTER | default "application"}}'
       KUBECONFIG_FILE: '{{.ROOT_DIR}}/kubernetes/generated/{{.CLUSTER}}/kubeconfig'

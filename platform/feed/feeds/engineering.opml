@@ -1,0 +1,80 @@
+<?xml version='1.0' encoding='utf-8'?>
+<opml version="2.0">
+  <head>
+    <title>engineering</title>
+  </head>
+  <body>
+    <outline text="Platform Engineering" title="Platform Engineering">
+      <outline text="PlatformEngineering.org" title="PlatformEngineering.org" type="rss" xmlUrl="https://platformengineering.org/feed/" htmlUrl="https://platformengineering.org" />
+      <outline text="Humanitec Blog" title="Humanitec Blog" type="rss" xmlUrl="https://humanitec.com/feed" htmlUrl="https://humanitec.com/blog" />
+      <outline text="The New Stack" title="The New Stack" type="rss" xmlUrl="https://thenewstack.io/feed/" htmlUrl="https://thenewstack.io" />
+      <outline text="DevOps.com" title="DevOps.com" type="rss" xmlUrl="https://devops.com/feed/" htmlUrl="https://devops.com" />
+      <outline text="InfoQ DevOps" title="InfoQ DevOps" type="rss" xmlUrl="https://feed.infoq.com/devops" htmlUrl="https://www.infoq.com/devops/" />
+      <outline text="Martin Fowler" title="Martin Fowler" type="rss" xmlUrl="https://martinfowler.com/feed.atom" htmlUrl="https://martinfowler.com" />
+      <outline text="Thoughtworks Insights" title="Thoughtworks Insights" type="rss" xmlUrl="https://www.thoughtworks.com/rss/insights.xml" htmlUrl="https://www.thoughtworks.com/insights" />
+    </outline>
+    <outline text="Kubernetes &amp; Cloud Native" title="Kubernetes &amp; Cloud Native">
+      <outline text="Kubernetes Blog" title="Kubernetes Blog" type="rss" xmlUrl="https://kubernetes.io/feed.xml" htmlUrl="https://kubernetes.io/blog" />
+      <outline text="CNCF Blog" title="CNCF Blog" type="rss" xmlUrl="https://www.cncf.io/feed/" htmlUrl="https://www.cncf.io/blog/" />
+      <outline text="Helm Blog" title="Helm Blog" type="rss" xmlUrl="https://helm.sh/blog/feed.xml" htmlUrl="https://helm.sh/blog" />
+      <outline text="Istio Blog" title="Istio Blog" type="rss" xmlUrl="https://istio.io/latest/feed.xml" htmlUrl="https://istio.io/latest/blog/" />
+      <outline text="Linkerd Blog" title="Linkerd Blog" type="rss" xmlUrl="https://linkerd.io/feed.xml" htmlUrl="https://linkerd.io" />
+      <outline text="KubeVirt Blog" title="KubeVirt Blog" type="rss" xmlUrl="https://kubevirt.io/feed.xml" htmlUrl="https://kubevirt.io" />
+      <outline text="Cilium Blog" title="Cilium Blog" type="rss" xmlUrl="https://cilium.io/blog/index.xml" htmlUrl="https://cilium.io/blog" />
+      <outline text="Rancher Blog" title="Rancher Blog" type="rss" xmlUrl="https://www.suse.com/c/rancher_blog/feed/" htmlUrl="https://www.suse.com/c/rancher_blog/" />
+    </outline>
+    <outline text="Linux" title="Linux">
+      <outline text="LWN" title="LWN" type="rss" xmlUrl="https://lwn.net/headlines/rss" htmlUrl="https://lwn.net" />
+      <outline text="Phoronix" title="Phoronix" type="rss" xmlUrl="https://www.phoronix.com/rss.php" htmlUrl="https://www.phoronix.com" />
+      <outline text="OMG Ubuntu" title="OMG Ubuntu" type="rss" xmlUrl="https://www.omgubuntu.co.uk/feed" htmlUrl="https://www.omgubuntu.co.uk" />
+      <outline text="Ubuntu Blog" title="Ubuntu Blog" type="rss" xmlUrl="https://ubuntu.com/blog/feed" htmlUrl="https://ubuntu.com/blog" />
+      <outline text="Fedora Magazine" title="Fedora Magazine" type="rss" xmlUrl="https://fedoramagazine.org/feed/" htmlUrl="https://fedoramagazine.org" />
+      <outline text="Arch Linux News" title="Arch Linux News" type="rss" xmlUrl="https://archlinux.org/feeds/news/" htmlUrl="https://archlinux.org/news/" />
+    </outline>
+    <outline text="Cloud" title="Cloud">
+      <outline text="AWS News Blog" title="AWS News Blog" type="rss" xmlUrl="https://aws.amazon.com/blogs/aws/feed/" htmlUrl="https://aws.amazon.com/blogs/aws/" />
+      <outline text="AWS Containers Blog" title="AWS Containers Blog" type="rss" xmlUrl="https://aws.amazon.com/blogs/containers/feed/" htmlUrl="https://aws.amazon.com/blogs/containers/" />
+      <outline text="Azure Updates" title="Azure Updates" type="rss" xmlUrl="https://azure.microsoft.com/updates/feed/" htmlUrl="https://azure.microsoft.com/updates/" />
+      <outline text="Azure Architecture Blog" title="Azure Architecture Blog" type="rss" xmlUrl="https://techcommunity.microsoft.com/t5/azure-architecture-blog/bg-p/AzureArchitectureBlog/rss" htmlUrl="https://techcommunity.microsoft.com/t5/azure-architecture-blog/bg-p/AzureArchitectureBlog" />
+      <outline text="Google Cloud Blog" title="Google Cloud Blog" type="rss" xmlUrl="https://cloud.google.com/blog/products/rss/" htmlUrl="https://cloud.google.com/blog" />
+      <outline text="Cloudflare Blog" title="Cloudflare Blog" type="rss" xmlUrl="https://blog.cloudflare.com/rss/" htmlUrl="https://blog.cloudflare.com" />
+      <outline text="DigitalOcean Blog" title="DigitalOcean Blog" type="rss" xmlUrl="https://www.digitalocean.com/blog/rss/" htmlUrl="https://www.digitalocean.com/blog" />
+    </outline>
+    <outline text="Observability" title="Observability">
+      <outline text="Grafana Labs Blog" title="Grafana Labs Blog" type="rss" xmlUrl="https://grafana.com/blog/rss/" htmlUrl="https://grafana.com/blog" />
+      <outline text="Prometheus Blog" title="Prometheus Blog" type="rss" xmlUrl="https://prometheus.io/blog/feed.xml" htmlUrl="https://prometheus.io/blog/" />
+      <outline text="OpenTelemetry Blog" title="OpenTelemetry Blog" type="rss" xmlUrl="https://opentelemetry.io/feed.xml" htmlUrl="https://opentelemetry.io/blog/" />
+      <outline text="VictoriaMetrics Blog" title="VictoriaMetrics Blog" type="rss" xmlUrl="https://victoriametrics.com/blog/rss/" htmlUrl="https://victoriametrics.com/blog/" />
+    </outline>
+    <outline text="Containers" title="Containers">
+      <outline text="Docker Blog" title="Docker Blog" type="rss" xmlUrl="https://www.docker.com/blog/feed/" htmlUrl="https://www.docker.com/blog/" />
+      <outline text="Podman Blog" title="Podman Blog" type="rss" xmlUrl="https://podman.io/feed.xml" htmlUrl="https://podman.io" />
+      <outline text="LinuxServer.io Blog" title="LinuxServer.io Blog" type="rss" xmlUrl="https://www.linuxserver.io/blog.rss" htmlUrl="https://www.linuxserver.io/blog" />
+    </outline>
+    <outline text="Infrastructure as Code" title="Infrastructure as Code">
+      <outline text="HashiCorp Blog" title="HashiCorp Blog" type="rss" xmlUrl="https://www.hashicorp.com/blog/feed.xml" htmlUrl="https://www.hashicorp.com/blog" />
+      <outline text="OpenTofu Blog" title="OpenTofu Blog" type="rss" xmlUrl="https://opentofu.org/feed.xml" htmlUrl="https://opentofu.org/blog" />
+      <outline text="Pulumi Blog" title="Pulumi Blog" type="rss" xmlUrl="https://www.pulumi.com/blog/rss.xml" htmlUrl="https://www.pulumi.com/blog/" />
+      <outline text="Ansible Blog" title="Ansible Blog" type="rss" xmlUrl="https://www.ansible.com/blog/rss.xml" htmlUrl="https://www.ansible.com/blog" />
+    </outline>
+    <outline text="Networking" title="Networking">
+      <outline text="Tailscale Blog" title="Tailscale Blog" type="rss" xmlUrl="https://tailscale.com/blog/index.xml" htmlUrl="https://tailscale.com/blog" />
+      <outline text="Caddy Blog" title="Caddy Blog" type="rss" xmlUrl="https://caddyserver.com/feed.xml" htmlUrl="https://caddyserver.com/blog" />
+      <outline text="Traefik Blog" title="Traefik Blog" type="rss" xmlUrl="https://traefik.io/feed.xml" htmlUrl="https://traefik.io/blog/" />
+      <outline text="NGINX Blog" title="NGINX Blog" type="rss" xmlUrl="https://www.nginx.com/blog/feed/" htmlUrl="https://www.nginx.com/blog/" />
+      <outline text="HAProxy Blog" title="HAProxy Blog" type="rss" xmlUrl="https://www.haproxy.com/blog/rss.xml" htmlUrl="https://www.haproxy.com/blog" />
+    </outline>
+    <outline text="Databases" title="Databases">
+      <outline text="PostgreSQL News" title="PostgreSQL News" type="rss" xmlUrl="https://www.postgresql.org/news.rss" htmlUrl="https://www.postgresql.org/about/news/" />
+      <outline text="Redis Blog" title="Redis Blog" type="rss" xmlUrl="https://redis.io/blog/rss/" htmlUrl="https://redis.io/blog/" />
+      <outline text="MariaDB Blog" title="MariaDB Blog" type="rss" xmlUrl="https://mariadb.com/resources/blog/feed/" htmlUrl="https://mariadb.com/resources/blog/" />
+    </outline>
+    <outline text="Programming" title="Programming">
+      <outline text="Go Blog" title="Go Blog" type="rss" xmlUrl="https://go.dev/blog/feed.atom" htmlUrl="https://go.dev/blog" />
+      <outline text="Python Software Foundation" title="Python Software Foundation" type="rss" xmlUrl="https://pyfound.blogspot.com/feeds/posts/default" htmlUrl="https://pyfound.blogspot.com" />
+      <outline text="Rust Blog" title="Rust Blog" type="rss" xmlUrl="https://blog.rust-lang.org/feed.xml" htmlUrl="https://blog.rust-lang.org" />
+      <outline text="GitHub Blog" title="GitHub Blog" type="rss" xmlUrl="https://github.blog/feed/" htmlUrl="https://github.blog" />
+      <outline text="GitLab Blog" title="GitLab Blog" type="rss" xmlUrl="https://about.gitlab.com/atom.xml" htmlUrl="https://about.gitlab.com/blog/" />
+    </outline>
+  </body>
+</opml>

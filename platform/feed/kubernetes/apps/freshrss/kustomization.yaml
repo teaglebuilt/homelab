@@ -16,8 +16,12 @@ configMapGenerator:
       - scripts/provision.sh
   - name: freshrss-opml
     files:
-      - opml/homelab.opml
-      - opml/youtube-subscriptions.opml
+      - ../../../feeds/ai.opml
+      - ../../../feeds/engineering.opml
+      - ../../../feeds/homelab.opml
+      - ../../../feeds/media.opml
+      - ../../../feeds/releases.opml
+      - ../../../feeds/security.opml
       - opml/.checksum
 replacements:
   - source:
