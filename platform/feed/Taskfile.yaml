@@ -4,6 +4,7 @@ version: 3
 vars:
   TERRAFORM: tofu -chdir=terraform
   KUSTOMIZE_FLAGS: --enable-helm --enable-exec --enable-alpha-plugins --load-restrictor LoadRestrictionsNone
+  FRESHRSS_API_KEY: $(kubectl --context application get secrets freshrss-admin -n feeds -o jsonpath='{.data.admin-api-password}' | base64 --decode)
 
 tasks:
   gen-opml:
