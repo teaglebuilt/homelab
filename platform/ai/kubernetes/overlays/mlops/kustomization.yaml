@@ -10,6 +10,7 @@ resources:
   - ../../routes
   - ../../substrate
   - ../../database
+  - ../../evals
   - ../../mcp
   # Bearer shared with application (kb-mcp-write -> kb-api over mesh).
   - ../../apps/kb-api

@@ -51,3 +51,6 @@ site/
 .pytest_cache
 # Private files (only committed on private branch)
 **/private/
+
+# Compiled by `evalkit compile` from agent/evals/cases (platform-agents ADR 0002)
+platform/*/agent/evals/eval_set.json
