@@ -27,7 +27,21 @@ tasks:
       - sh: 'test -f {{.KUBECONFIG_FILE}}'
         msg: "kubeconfig missing at {{.KUBECONFIG_FILE}} — expected CLUSTER=mlops or CLUSTER=application."
     cmds:
-      - '{{.TASKFILE_DIR}}/clear-evicted.sh {{.KUBECONFIG_FILE}} "{{.NAMESPACE}}" {{.DRY_RUN}}'
+      - '{{.TASKFILE_DIR}}/clear.sh evicted {{.KUBECONFIG_FILE}} "{{.NAMESPACE}}" {{.DRY_RUN}}'
+
+  clear-completed:
+    desc: Delete Completed pods on CLUSTER (mlops or application); NAMESPACE scopes it, DRY_RUN=true only lists
+    requires:
+      vars: [CLUSTER]
+    vars:
+      KUBECONFIG_FILE: '{{.TASKFILE_DIR}}/../../generated/{{.CLUSTER}}/kubeconfig'
+      NAMESPACE: '{{.NAMESPACE | default ""}}'
+      DRY_RUN: '{{.DRY_RUN | default "false"}}'
+    preconditions:
+      - sh: 'test -f {{.KUBECONFIG_FILE}}'
+        msg: "kubeconfig missing at {{.KUBECONFIG_FILE}} — expected CLUSTER=mlops or CLUSTER=application."
+    cmds:
+      - '{{.TASKFILE_DIR}}/clear.sh completed {{.KUBECONFIG_FILE}} "{{.NAMESPACE}}" {{.DRY_RUN}}'
 
   merge-kubeconfig:
     summary: Merge both cluster kubeconfigs (mlops + application) into ~/.kube/config so kubectl/k9s can `:ctx` between mlops and application
