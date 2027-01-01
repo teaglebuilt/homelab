@@ -14,6 +14,7 @@ tasks:
       - feeds.yaml
       - scripts/build_opml.py
       - kubernetes/apps/freshrss/scripts/provision.sh
+      - kubernetes/apps/freshrss/config/user-prefs.json
     generates:
       - feeds/*.opml
       - kubernetes/apps/freshrss/opml/.checksum
@@ -23,6 +24,7 @@ tasks:
         {
           sha256sum feeds/*.opml
           sha256sum kubernetes/apps/freshrss/scripts/provision.sh
+          sha256sum kubernetes/apps/freshrss/config/user-prefs.json
         } | sha256sum | awk '{print $1}' > kubernetes/apps/freshrss/opml/.checksum
 
   check-opml:

@@ -7,7 +7,7 @@ resources:
   - service.yaml
   - pvc.yaml
   - httproute.yaml
-  - mcp
+  - mcp/mcp-service.yaml
 generators:
   - secrets-generator.yaml
 generatorOptions:
@@ -16,6 +16,7 @@ configMapGenerator:
   - name: freshrss-scripts
     files:
       - scripts/provision.sh
+      - config/user-prefs.json
   - name: freshrss-opml
     files:
       - ../../../feeds/ai.opml
