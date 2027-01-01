@@ -21,6 +21,13 @@ helmCharts:
       harness: openai-harness
       model:
         name: claude-opus-5-gateway
+      subAgents:
+        search:
+          enabled: true
+          templateName: search-agent
+        documentation:
+          enabled: true
+          templateName: documentation
   - name: workflow-agent
     repo: oci://ghcr.io/teaglebuilt/charts
     version: 0.1.0
@@ -38,4 +45,7 @@ helmCharts:
     valuesInline:
       harness: local-harness
       model:
-        name: llmd-vllm-config
+        name: claude-haiku-5-5
+        routerName: llmd-vllm-config
+        expertName: llmd-vllm-config
+      externalExperts: []

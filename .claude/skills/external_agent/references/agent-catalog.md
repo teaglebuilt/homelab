@@ -1,58 +1,91 @@
 # Agent catalog
 
-Generated from the live `mlops` cluster on 2026-10-15. Regenerate with:
+Generated from the live cluster on 2027-01-01. Regenerate with:
 
 ```sh
-kubectl get agent -n ai -o json | python3 -c '
-import json,sys
-for a in json.load(sys.stdin)["items"]:
-    s=a["spec"]
-    print(a["metadata"]["name"], s.get("templateRef",{}).get("name"), s.get("harnessRef",{}).get("name"))
+kubectl get agent -n ai -o json > /tmp/a.json
+kubectl get agenttemplate -n ai -o json > /tmp/t.json
+python3 -I -c '
+import json
+ag=json.load(open("/tmp/a.json"))["items"]
+tp={t["metadata"]["name"]:t for t in json.load(open("/tmp/t.json"))["items"]}
+for a in sorted(ag,key=lambda x:x["metadata"]["name"]):
+    s=a["spec"]; tn=s.get("template",{}).get("ref",{}).get("name","-")
+    t=tp.get(tn,{}).get("spec",{})
+    subs=[x["subAgent"]["name"] for x in t.get("tools",[]) if "subAgent" in x]
+    ready=next((c["status"] for c in a.get("status",{}).get("conditions",[]) if c["type"]=="Ready"),"?")
+    print(a["metadata"]["name"], tn, s.get("harnessRef",{}).get("name"),
+          t.get("modelConfig",{}).get("name"), ready, ",".join(subs) or "-")
 '
-kubectl get agenttemplate -n ai -o yaml
 ```
+
+## The tier rule
+
+Every template is one of two kinds. Respect this when choosing a target.
+
+- **Coordinator** — paid model. Plans, decomposes, synthesizes, judges. Never
+  bound as another agent's subagent.
+- **Worker** — `llmd-vllm-config` (self-hosted vLLM, 12 GB 4070, ~32k context).
+  One narrow job, no subagents, returns something cheap to verify.
+
+Default to a worker. Invoking a coordinator spends real money, so say so and get
+agreement first.
 
 ## Agents
 
-| Agent | Template | Harness | Model | Purpose |
-| --- | --- | --- | --- | --- |
-| `solutions-architect` | `solutions-architect` | `kagent` | `llmd-vllm-config` (self-hosted vLLM) | Homelab/platform architecture plans grounded in the Qdrant `knowledge` tree and live cluster state. Not generic cloud advice. |
-| `knowledge-scout-agent` | `knowledge-scout` | `kagent` | `llmd-vllm-config` (self-hosted vLLM) | Finds gaps in the knowledge tree via `kb_search`, scouts external sources, proposes citeable content. |
-| `scraping-service-agent` | `scraping-service-agent` | `kagent` | `claude-opus-4-5` | Scraping-as-a-service: target URL + what to find + output schema, returns strict JSON. Reusable by any A2A/MCP caller. |
+| Agent | Model | Tier | Kind | Subagents | Ready |
+| --- | --- | --- | --- | --- | --- |
+| `solutions-architect` | `claude-opus-5-gateway` | paid | coordinator | `documentation` | yes |
+| `innovation-agent` | `claude-haiku-5-5` (pending deploy) | paid | coordinator | `solution-decomposer`, `capability-router`, `domain-expert`, `outdoor-iot-systems-engineer` | **no** |
+| `ai-architect` | `llmd-vllm-config` | local | coordinator | `documentation` | yes |
+| `knowledge-agent` | `llmd-vllm-config` | local | coordinator | `documentation`, `knowledge-scout`, `video` | yes |
+| `documentation-agent` | `llmd-vllm-config` | local | worker | — | yes |
+| `knowledge-scout-agent` | `llmd-vllm-config` | local | worker | — | yes |
+| `scraping-service-agent` | `llmd-vllm-config` | local | worker | — | yes |
+| `feed-agent` | `llmd-vllm-config` | local | worker | — | yes |
+| `video-agent` | `llmd-vllm-config` | local | worker | — | yes |
+| `llmd-inference-agent` | `llmd-vllm-config` | local | worker | — | yes |
+| `workflow-agent` | `llmd-vllm-config` | local | worker | — | **no** |
+
+`documentation` is the only agent that may write the knowledge tree.
 
 ## Short forms accepted as the `$agent` argument
 
 | Typed | Resolves to |
 | --- | --- |
-| `architect`, `solutions-architect` | `solutions-architect` |
+| `architect`, `solutions-architect` | `solutions-architect` (paid) |
 | `scout`, `knowledge-scout`, `knowledge-scout-agent` | `knowledge-scout-agent` |
 | `scraper`, `scraping`, `scraping-service-agent` | `scraping-service-agent` |
+| `docs`, `documentation`, `documentation-agent` | `documentation-agent` |
+| `feed`, `feeds` | `feed-agent` |
+| `video` | `video-agent` |
+| `innovation`, `invent` | `innovation-agent` (paid) |
 | `sandbox` | not an agent; selects the sandbox path |
 
-All three run on the **kagent** harness, so per-tool selection is enforced and the
-agents have native memory and compaction available.
+## Not Ready right now
 
-## Tools per agent
+- **`workflow-agent`** — `GoldenActorCrashed`: cannot pull
+  `ghcr.io/teaglebuilt/agent-plugin-workflow-agent@sha256:5439de91…`. The plugin
+  package is missing or not public. Retrying on a backoff; it will not recover on
+  its own.
+- **`innovation-agent`** — was `UnsupportedConfiguration` ("consecutive Shared
+  AgentTemplate tools exceed the kagent runtime boundary") because it bound
+  `solutions-architect`, which has its own subagent. Unbound in
+  `platform/ai/kubernetes/agents/kustomization.yaml` (`externalExperts: []`);
+  awaiting deploy.
 
-| Agent | MCP server | Selected tools |
-| --- | --- | --- |
-| `solutions-architect` | `kb-mcp-read` | `kb_search` |
-| | `firecrawl` | `firecrawl_firecrawl_search`, `_agent`, `_agent_status`, `_research_search_github`, `_research_search_papers` |
-| `knowledge-scout-agent` | `kb-mcp-read` | `kb_search` |
-| | `kagent-tool-server` | `shell`, `datetime_get_current_time` |
-| | `firecrawl` | same five as above |
-| `scraping-service-agent` | `firecrawl` | same five as above |
+## Delegation depth
 
-**Known defect:** the selected firecrawl names carry a doubled prefix
-(`firecrawl_firecrawl_search`), while the server discovers `firecrawl_search`. On the
-kagent harness partial selection is enforced, so these selections may resolve to no
-tools. Verify before relying on firecrawl through any of these agents.
+kagent rejects a chain of two Shared AgentTemplate subagents. A coordinator may
+bind workers only. Binding another coordinator blocks the Agent with
+`Compatible=False`, and the parent never becomes Ready.
 
-## Templates with no Agent
+## Known defect
 
-`llmd-inference-agent` exists as an AgentTemplate (routes to the self-hosted vLLM
-OpenAI-compatible server) but has no `Agent` binding it to a harness, so it is not
-invocable.
+Some selected firecrawl tool names carry a doubled prefix
+(`firecrawl_firecrawl_search`) while the server discovers `firecrawl_search`. On
+the kagent harness partial selection is enforced, so those selections may resolve
+to no tools. Verify before relying on firecrawl through an agent.
 
 ## Not in this cluster
 

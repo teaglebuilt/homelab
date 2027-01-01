@@ -9,9 +9,6 @@ spec:
     compaction:
       tokenThreshold: 22000
       eventRetentionSize: 20
-      summarizer:
-        modelConfigRef:
-          name: llmd-vllm-config
     memory:
       modelConfigRef:
         name: local-embeddings

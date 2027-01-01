@@ -38,24 +38,29 @@ sees none of this conversation.
 
 Verify the resolved agent is actually invocable before composing anything:
 `kubectl get agent -n ai` must show it `Ready=True`. An AgentTemplate with no Agent
-(such as `llmd-inference-agent`) cannot be invoked.
+binding it to a harness cannot be invoked.
 
-Verified against kagent `1.0.0-alpha10` on 2026-10-15. The controller MCP server is
+Verified against kagent `1.0.1` on 2027-01-01. The controller MCP server is
 federated through `agentgateway` as target `kagent-controller`
 (`platform/ai/kubernetes/routes/mcp-backend.yaml`), so every tool below is prefixed
 `mcp__homelab-agent__kagent-controller_`.
 
 ## The tools that exist
 
-Agent conversations go through **Sessions**, not agent names. The controller exposes
-18 tools; there is no `invoke_agent` and no `create_session`.
+The controller addresses agents directly. `invoke_agent` starts a Session and sends
+its first message in one call, so no Session needs to exist beforehand.
 
-**Sessions**
+**Agents and Sessions**
 
 | Tool | Use |
 | --- | --- |
-| `list_sessions` | List ready Sessions visible to the caller. Takes `page_size`, `page_token`. |
-| `invoke_session` | Send a message to a Session. Requires `session_id` (UUID) and `message`; optional `message_id` for idempotency. |
+| `list_agents` | List invocable agents. Takes `namespace`, `page_size`, `page_token`. |
+| `invoke_agent` | Send a message. Pass `agent` (`{namespace, name}`) to start a new Session, or `session_id` to continue one. Optional `message_id` for idempotency. Returns `session_id`, `task_id`, `state` and the reply `text`. |
+| `create_session` | Start a Session with an Agent, optionally sending its first message. |
+| `get_session` | Read a Session's state and turns. Takes `last_turns`, `max_bytes`. |
+| `list_sessions` | List ready Sessions. Takes `page_size`, `page_token`. |
+| `invoke_session` | Send a message to an existing Session by `session_id`. |
+| `delete_session` | Delete a Session and its runtime state. |
 | `create_session_checkpoint` | Checkpoint a Session at a turn boundary. |
 | `list_session_checkpoints` | List a Session's checkpoints. |
 | `fork_session` | Create a Session from a checkpoint. |
@@ -69,16 +74,19 @@ Agent conversations go through **Sessions**, not agent names. The controller exp
 ## Delegating to an agent
 
 1. Resolve `$agent` as described above.
-2. Call `list_sessions` and find a ready Session for that agent.
-3. If no Session exists, **stop and tell the user.** A Session cannot be created
-   over MCP; create one in the kagent UI or through the controller's `/api/` and
-   `/a2a/` endpoints, then retry.
-4. Call `invoke_session` with that `session_id` and a self-contained `message`.
+2. Check its tier in the catalog. A **coordinator** runs on a paid model — name the
+   model and get the user's agreement before invoking one. Prefer a worker.
+3. Call `invoke_agent` with `agent: {namespace: ai, name: <agent>}`, a
+   self-contained `message`, and a unique `message_id`. The Session is created and
+   the reply comes back inline.
+4. To continue the same thread, call `invoke_agent` again with the returned
+   `session_id` in place of `agent`.
 5. Review the result, and invoke another specialist only if the evidence is
    genuinely incomplete.
 
-As of 2026-10-15 `list_sessions` returns **no ready Sessions**, so delegation is
-blocked until one is created. Report that rather than guessing a `session_id`.
+If `state` returns anything other than `TASK_STATE_COMPLETED`, read the Session with
+`get_session` before retrying. Reusing the same `message_id` is idempotent; a new one
+starts fresh work.
 
 To branch an investigation without disturbing the original thread, use
 `create_session_checkpoint` then `fork_session`.

@@ -7,11 +7,8 @@ metadata:
 spec:
   kagent:
     compaction:
-      tokenThreshold: 22000
+      tokenThreshold: 150000
       eventRetentionSize: 20
-      summarizer:
-        modelConfigRef:
-          name: openai-embeddings
     memory:
       modelConfigRef:
         name: local-embeddings
