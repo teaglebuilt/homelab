@@ -15,7 +15,7 @@ helmCharts:
             cpu: 100m
             memory: 512Mi
           limits:
-            memory: 1Gi
+            memory: 2Gi
         memBallastSizeMbs: 128
         multitenancyEnabled: false
         reportingEnabled: true

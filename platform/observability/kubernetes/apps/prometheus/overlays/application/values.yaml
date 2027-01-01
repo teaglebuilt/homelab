@@ -13,6 +13,12 @@ prometheus:
       external-dns.alpha.kubernetes.io/hostname: prometheus.homelab.internal
   prometheusSpec:
     retention: 15d
+    resources:
+      requests:
+        cpu: 100m
+        memory: 1Gi
+      limits:
+        memory: 2Gi
     # Discover ServiceMonitors/PodMonitors in ALL namespaces on this cluster.
     serviceMonitorSelectorNilUsesHelmValues: false
     podMonitorSelectorNilUsesHelmValues: false

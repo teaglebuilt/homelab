@@ -190,7 +190,7 @@ helmCharts:
   - name: knowledge-agent
     repo: oci://ghcr.io/teaglebuilt/charts
     releaseName: knowledge-agent
-    version: 0.2.4
+    version: 0.3.1
     namespace: ai
     valuesInline:
       mcp:
@@ -210,6 +210,28 @@ helmCharts:
           tokenSecretKey: KB_INGEST_TOKEN
       doc2vec:
         enabled: true
+        # Replaces the chart default list. Edit here to add or remove a source;
+        # no chart republish is needed.
+        sources:
+          - product: kagent
+            version: latest
+            url: https://kagent.dev/docs/kagent/
+            sitemapUrl: https://kagent.dev/sitemap.xml
+          - product: agentevals
+            version: latest
+            url: https://aevals.ai/docs/
+          - product: firecrawl
+            version: latest
+            url: https://docs.firecrawl.dev/
+            sitemapUrl: https://docs.firecrawl.dev/sitemap.xml
+          - product: claude-code
+            version: latest
+            url: https://code.claude.com/docs/en
+            sitemapUrl: https://code.claude.com/sitemap.xml
+          - product: taskfile
+            version: latest
+            url: https://taskfile.dev/docs/
+            sitemapUrl: https://taskfile.dev/sitemap.xml
 patches:
   - target:
       group: api.kagent.dev

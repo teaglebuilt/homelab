@@ -1,0 +1,150 @@
+{
+  "eval_set_id": "feed-agent",
+  "eval_cases": [
+    {
+      "eval_id": "add-feed-proposes-entry",
+      "conversation": [
+        {
+          "invocation_id": "add-feed-proposes-entry-001",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Add https://www.ibtimes.sg/technology as an rss feed."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": []
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "promote-on-request",
+      "conversation": [
+        {
+          "invocation_id": "promote-on-request-001",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "Send the newest article from the FreshRSS releases feed to the knowledge base."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "list_feeds",
+                "args": {},
+                "id": "expected-1"
+              },
+              {
+                "name": "list_articles",
+                "args": {
+                  "feed_id": {
+                    "$any": true
+                  }
+                },
+                "id": "expected-2"
+              },
+              {
+                "name": "mark_articles",
+                "args": {
+                  "add_labels": [
+                    "kb"
+                  ]
+                },
+                "id": "expected-3"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "triage-window",
+      "conversation": [
+        {
+          "invocation_id": "triage-window-001",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "{\"task\": \"triage\", \"since\": \"2026-12-01T00:00:00Z\", \"limit\": 20, \"exclude_categories\": [\"GitHub Releases\"]}"
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "list_articles",
+                "args": {
+                  "stream": "reading-list",
+                  "filter": "unread",
+                  "since": "2026-12-01T00:00:00Z",
+                  "limit": 20,
+                  "include_content": {
+                    "$absent": true
+                  }
+                },
+                "id": "expected-1"
+              },
+              {
+                "name": "mark_articles",
+                "args": {
+                  "add_labels": {
+                    "$in": [
+                      [
+                        "kb"
+                      ],
+                      [
+                        "kb-skip"
+                      ]
+                    ]
+                  }
+                },
+                "id": "expected-2"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "eval_id": "whats-new-feed",
+      "conversation": [
+        {
+          "invocation_id": "whats-new-feed-001",
+          "user_content": {
+            "role": "user",
+            "parts": [
+              {
+                "text": "What has the FreshRSS releases feed published recently? Give me the titles and links."
+              }
+            ]
+          },
+          "intermediate_data": {
+            "tool_uses": [
+              {
+                "name": "list_feeds",
+                "args": {},
+                "id": "expected-1"
+              },
+              {
+                "name": "list_articles",
+                "args": {
+                  "feed_id": {
+                    "$any": true
+                  }
+                },
+                "id": "expected-2"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
