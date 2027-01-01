@@ -20,6 +20,9 @@ helmCharts:
         auth:
           writeTokenSecret: kb-ingest-token
           writeTokenSecretKey: KB_INGEST_TOKEN
+        # tree/feeds/: rss2kb (knowledge-agent release below).
+        writePolicy:
+          pathPrefixes: "tree/video/,tree/feeds/,tree/docs/,tree/agent/"
       mcp:
         read:
           enabled: false
@@ -29,11 +32,12 @@ helmCharts:
   - name: knowledge-agent
     repo: oci://ghcr.io/teaglebuilt/charts
     releaseName: knowledge-agent-doc2vec
-    version: 0.2.4
+    version: 0.3.0
     namespace: ai
-    # Mesh stubs only. doc2vec and video2vec run on mlops (knowledge-agent
-    # release); this renders the same-named docs-mcp and video2vec Services so
-    # n8n and anything else here reach them through Cilium ClusterMesh.
+    # doc2vec and video2vec run on mlops (knowledge-agent release); this
+    # renders the same-named docs-mcp and video2vec Services so n8n, rss2kb and
+    # anything else here reach them through Cilium ClusterMesh. rss2kb runs
+    # here, next to FreshRSS, Firecrawl and kb-api.
     valuesInline:
       agents:
         enabled: false
@@ -41,3 +45,8 @@ helmCharts:
         enabled: false
       video2vec:
         enabled: false
+      rss2kb:
+        enabled: true
+        kbApi:
+          tokenSecret: kb-ingest-token
+          tokenSecretKey: KB_INGEST_TOKEN

@@ -37,3 +37,18 @@ replacements:
           - spec.template.metadata.annotations.[checksum.opml]
         options:
           create: true
+patches:
+  # rss2kb (knowledge-agent chart, namespace ai) logs in with the API password.
+  # Patched here rather than in secrets.enc.yaml so the annotations stay
+  # readable and the encrypted file stays untouched.
+  - target:
+      kind: Secret
+      name: freshrss-admin
+    patch: |-
+      - op: add
+        path: /metadata/annotations
+        value:
+          reflector.v1.k8s.emberstack.com/reflection-allowed: "true"
+          reflector.v1.k8s.emberstack.com/reflection-allowed-namespaces: ai
+          reflector.v1.k8s.emberstack.com/reflection-auto-enabled: "true"
+          reflector.v1.k8s.emberstack.com/reflection-auto-namespaces: ai
