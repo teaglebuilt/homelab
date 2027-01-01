@@ -40,7 +40,6 @@
       <outline text="Mullvad Blog" title="Mullvad Blog" type="rss" xmlUrl="https://mullvad.net/en/blog/feed/atom/" htmlUrl="https://mullvad.net/en/blog" />
       <outline text="Tuta Blog" title="Tuta Blog" type="rss" xmlUrl="https://tuta.com/blog/feed.xml" htmlUrl="https://tuta.com/blog" />
       <outline text="DuckDuckGo Blog" title="DuckDuckGo Blog" type="rss" xmlUrl="https://spreadprivacy.com/rss/" htmlUrl="https://spreadprivacy.com" />
-      <outline text="#privacy on Mastodon" title="#privacy on Mastodon" type="rss" xmlUrl="https://mastodon.social/tags/privacy.rss" htmlUrl="https://mastodon.social/tags/privacy" />
       <outline text="Meredith Whittaker (Bluesky)" title="Meredith Whittaker (Bluesky)" type="rss" xmlUrl="https://bsky.app/profile/meredithmeredith.bsky.social/rss" htmlUrl="https://bsky.app/profile/meredithmeredith.bsky.social" />
       <outline text="Tor Project (Mastodon)" title="Tor Project (Mastodon)" type="rss" xmlUrl="https://mastodon.social/@torproject.rss" htmlUrl="https://mastodon.social/@torproject" />
       <outline text="Privacy Guides (Mastodon)" title="Privacy Guides (Mastodon)" type="rss" xmlUrl="https://mastodon.neat.computer/@privacyguides.rss" htmlUrl="https://mastodon.neat.computer/@privacyguides" />
